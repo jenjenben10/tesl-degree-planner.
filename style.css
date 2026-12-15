@@ -178,3 +178,44 @@ footer a{color:#718777;font-size:12px;text-decoration:underline;text-underline-o
 :root[data-mode="dark"] .checklist-status.status-progress{background:var(--progress-bg);color:var(--progress-ink)}
 :root[data-mode="dark"] .checklist-status.status-planned{background:var(--planned-bg);color:var(--planned-ink)}
 @media(max-width:760px){.checklist-tools{align-items:stretch;flex-direction:column}.checklist-tools input,.checklist-tools select{width:100%}.semester{border-radius:21px;padding:14px}}
+
+
+/* Cohesive theme accents: all highlighted surfaces follow the selected palette. */
+:root[data-theme="sage"]{--accent-main:#718b78;--accent-deep:#526d59;--accent-wash:#edf3ed;--accent-text:#405d47;--accent-border:#dce7dc}
+:root[data-theme="ocean"]{--accent-main:#66879a;--accent-deep:#466778;--accent-wash:#eaf2f6;--accent-text:#3f6172;--accent-border:#d8e5eb}
+:root[data-theme="clay"]{--accent-main:#a87965;--accent-deep:#805744;--accent-wash:#f5eee9;--accent-text:#76503f;--accent-border:#eadbd2}
+.primary{background:var(--accent-main);color:#fff}
+.primary:hover{background:var(--accent-deep)}
+.progress-track i,.category-track i{background:var(--accent-main)}
+.progress-foot b,.checklist-summary-progress b,.category-progress-top b{color:var(--accent-text)}
+.brand-mark,.view-tab.active{background:var(--accent-wash);color:var(--accent-text)}
+.semester.drag-over{border-color:var(--accent-main);background:var(--accent-wash)}
+.semester-foot .add-in-semester{color:var(--accent-text)}
+.checklist-intro,.gpa-banner{background:var(--accent-wash);border:1px solid var(--accent-border);color:var(--ink)}
+.checklist-intro strong,.gpa-banner span{color:var(--accent-text)}
+.overview-group-head{background:var(--accent-wash);border-color:var(--accent-border)}
+.year-column{background:color-mix(in srgb,var(--accent-wash) 62%,var(--paper));border-color:var(--accent-border)}
+.count-pill{background:var(--accent-wash);color:var(--accent-text)}
+
+/* Put the course-status key on its own clear line below the semester heading. */
+.map-intro{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin:5px 0 17px}
+.legend{display:flex;gap:8px;flex-wrap:wrap;width:100%;color:var(--ink);font-size:12px}
+.legend span{display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border-radius:999px;border:1px solid transparent;font-weight:600}
+.legend .legend-dot{width:8px;height:8px;border-radius:50%;background:currentColor}
+.legend-done{background:var(--done-bg);color:var(--done-ink);border-color:color-mix(in srgb,var(--done-ink) 16%,transparent)!important}
+.legend-progress{background:var(--progress-bg);color:var(--progress-ink);border-color:color-mix(in srgb,var(--progress-ink) 16%,transparent)!important}
+.legend-planned{background:var(--planned-bg);color:var(--planned-ink);border-color:color-mix(in srgb,var(--planned-ink) 16%,transparent)!important}
+.legend-left{background:var(--neutral-bg);color:var(--neutral-ink);border-color:color-mix(in srgb,var(--neutral-ink) 16%,transparent)!important}
+
+/* Improve contrast and consistency across all theme-dependent panels. */
+:root[data-mode="dark"]{--accent-wash:#29372e;--accent-border:#3b4b40}
+:root[data-theme="ocean"][data-mode="dark"]{--accent-wash:#293943;--accent-border:#3a505c}
+:root[data-theme="clay"][data-mode="dark"]{--accent-wash:#40332e;--accent-border:#5b463d}
+:root[data-mode="dark"] .checklist-intro,:root[data-mode="dark"] .gpa-banner,:root[data-mode="dark"] .overview-group-head{background:var(--accent-wash);border-color:var(--accent-border);color:var(--ink)}
+:root[data-mode="dark"] .year-column{background:color-mix(in srgb,var(--accent-wash) 60%,var(--paper));border-color:var(--accent-border)}
+:root[data-mode="dark"] .legend-done{background:var(--done-bg);color:var(--done-ink)}
+:root[data-mode="dark"] .legend-progress{background:var(--progress-bg);color:var(--progress-ink)}
+:root[data-mode="dark"] .legend-planned{background:var(--planned-bg);color:var(--planned-ink)}
+:root[data-mode="dark"] .legend-left{background:var(--neutral-bg);color:var(--neutral-ink)}
+.semester{border-radius:22px}
+@media(max-width:760px){.map-intro{align-items:flex-start}.legend{gap:7px}.legend span{font-size:11px;padding:6px 9px}}
