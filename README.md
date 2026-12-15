@@ -1,20 +1,19 @@
-# My TESL Degree Planner
+# TESL Pathway Planner
 
-A free, static website starter for planning a Concordia B.Ed. TESL pathway.
+A free, editable visual planner for Concordia B.Ed. TESL students.
 
-## Run it
-Open `index.html` in a browser. No installation, subscription, database, or server is needed.
+## Publish with GitHub Pages
+Upload `index.html`, `style.css`, and `app.js` to the root of your GitHub repository. In Settings → Pages, choose **Deploy from a branch**, branch `main`, folder `/ (root)`, then Save.
 
-## Publish free with GitHub Pages
-1. Sign in to GitHub and create a new repository (for example `tesl-degree-planner`).
-2. Choose **Public** for the simplest GitHub Pages setup. Do not add private student information.
-3. Upload `index.html`, `style.css`, and `app.js` to the repository root.
-4. Open **Settings → Pages**.
-5. Under Build and deployment, choose **Deploy from a branch**, select `main` and `/ (root)`, then Save.
-6. Wait for GitHub to provide your site URL.
-
-## Personalization and storage
-This starter saves one student's planner in that browser using localStorage. It has no account system, cloud sync, or shared profiles. Each student can use their own browser/device or export/import a JSON backup. For multiple users sharing one public website, a real login and database service would be needed.
+## Features
+- Visual year-by-year semester board
+- Drag courses between semesters
+- Add, edit, delete, and reschedule courses
+- Personal profile and degree credit target
+- GPA estimate and JSON backup/import
+- Saves in the current browser using local storage
 
 ## Important
-The included course catalogue is transcribed from the suggested pathway chart supplied by the user. It is not an official degree audit. Confirm exact requirements, course equivalencies, prerequisites, term availability, and the TESL 486/487 sequence with Concordia. The initial GPA table is seeded with the grades provided in the transcript; edit or remove any entry as needed. The calculator is an estimate, not an official Concordia GPA assessment.
+The included pathway is a starter template based on a previously supplied planning chart and must not be treated as an official degree audit. Verify requirements, prerequisites, course availability, course equivalencies, and practicum sequence with Concordia. The GPA calculator is an estimate, not an official Concordia GPA calculation.
+
+Each student uses their own browser storage. This version does not provide accounts or cloud syncing. Do not put student ID numbers or other sensitive information into the public repository.

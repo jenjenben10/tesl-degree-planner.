@@ -2,68 +2,59 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>My TESL Degree Planner</title>
+<title>TESL Pathway Planner</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="topbar">
-  <div><div class="eyebrow">CONCORDIA · B.Ed. TESL</div><h1>My TESL Journey</h1><p class="sub">Your degree, your timeline.</p></div>
-  <button class="outline" id="resetBtn" title="Clear this browser's saved planner data">Reset my data</button>
+  <div class="brand"><div class="brand-mark">T</div><div><div class="eyebrow">CONCORDIA · B.Ed. TESL</div><h1>My degree map</h1></div></div>
+  <div class="top-actions"><button class="icon-btn" id="exportBtn" title="Export backup">↓ <span>Backup</span></button><button class="primary" id="addCourseBtn">＋ Add course</button></div>
 </header>
-<nav class="tabs" aria-label="Main navigation">
-  <button class="tab active" data-tab="dashboard">Overview</button>
-  <button class="tab" data-tab="courses">Course catalogue</button>
-  <button class="tab" data-tab="planner">Semester planner</button>
-  <button class="tab" data-tab="gpa">GPA calculator</button>
-  <button class="tab" data-tab="settings">My profile</button>
-</nav>
 <main>
-<section id="dashboard" class="panel active">
-  <div class="welcome"><div><div class="eyebrow">YOUR ACADEMIC PLAN</div><h2 id="welcomeTitle">Welcome to your TESL planner</h2><p class="muted">Track requirements, plan semesters, and explore different pathways.</p></div><button class="primary" data-goto="settings">Personalize my plan</button></div>
-  <div class="stats">
-    <article class="stat"><span>Credits earned</span><strong id="earned">0</strong><small>Based on courses marked completed</small></article>
-    <article class="stat"><span>Credits planned</span><strong id="planned">0</strong><small>In your future semesters</small></article>
-    <article class="stat"><span>Credits remaining</span><strong id="remaining">120</strong><small>Against your degree target</small></article>
-    <article class="stat"><span>Degree progress</span><strong id="progress">0%</strong><div class="progress"><i id="progressBar"></i></div></article>
-  </div>
-  <div class="two-col">
-    <article class="card"><h3>Next steps</h3><ul id="nextSteps" class="steps"></ul></article>
-    <article class="card"><h3>Your pathway at a glance</h3><p class="muted">Your plan is saved in this browser. You can change your courses and profile at any time.</p><div id="pathSummary" class="path-summary"></div></article>
-  </div>
-  <p class="notice">Planning aid only. Confirm course applicability, prerequisites, term offerings and graduation requirements with Concordia's official academic advising resources. This starter is not an official degree audit.</p>
-</section>
-<section id="courses" class="panel">
-  <div class="section-head"><div><div class="eyebrow">REQUIREMENTS</div><h2>Course catalogue</h2><p class="muted">Update each course's status for your own academic pathway.</p></div><button class="primary" id="addCourseBtn">+ Add a course</button></div>
-  <div class="filters"><input id="courseSearch" placeholder="Search course or category…"><select id="statusFilter"><option value="all">All statuses</option><option>Completed</option><option>In progress</option><option>Planned</option><option>Remaining</option><option>Unconfirmed</option></select></div>
-  <div class="table-wrap"><table><thead><tr><th>Course / requirement</th><th>Credits</th><th>Category</th><th>Status</th><th>Term</th><th></th></tr></thead><tbody id="courseRows"></tbody></table></div>
-  <p class="muted tiny">Shaded cells and suggested terms from the source chart are recorded as notes, not enforced scheduling rules yet.</p>
-</section>
-<section id="planner" class="panel">
-  <div class="section-head"><div><div class="eyebrow">FUTURE SCHEDULE</div><h2>Semester planner</h2><p class="muted">Assign courses to terms. Move them whenever your plans change.</p></div><button class="primary" id="addTermBtn">+ Add semester</button></div>
-  <div id="terms" class="term-grid"></div>
-</section>
-<section id="gpa" class="panel">
-  <div class="section-head"><div><div class="eyebrow">ACADEMIC TRACKING</div><h2>GPA calculator</h2><p class="muted">Enter graded courses and credits to calculate a weighted GPA.</p></div></div>
-  <div class="gpa-summary"><div><span>Calculated GPA</span><strong id="gpaValue">—</strong><small id="gpaCredits">0 graded credits</small></div><div><span>Formula</span><p>Σ (grade points × credits) ÷ Σ graded credits</p></div></div>
-  <div class="table-wrap"><table><thead><tr><th>Course</th><th>Credits</th><th>Grade</th><th>Grade points</th><th></th></tr></thead><tbody id="gpaRows"></tbody></table></div>
-  <button class="outline" id="addGpaBtn">+ Add GPA course</button>
-  <p class="notice">Uses the 4.3 grade-point values shown below. GPA calculations are estimates; exclusions, repeats, transfer credits and official assessment rules may affect Concordia's reported GPA. Pass/Fail, DISC and ungraded courses are not included.</p>
-</section>
-<section id="settings" class="panel">
-  <div class="eyebrow">YOUR PERSONAL PATHWAY</div><h2>My profile & settings</h2>
-  <div class="settings-grid">
-    <label>Your name or nickname<input id="studentName" placeholder="e.g. My TESL plan"></label>
-    <label>Program<input value="Bachelor of Education — TESL" disabled></label>
-    <label>Degree credit target<input id="targetCredits" type="number" min="1" value="120"></label>
-    <label>Starting term<input id="startTerm" placeholder="e.g. Fall 2026"></label>
-    <label>Target graduation<input id="gradTarget" placeholder="e.g. 2029"></label>
-  </div>
-  <div class="card"><h3>Personalization & privacy</h3><p>Your changes are saved locally in this browser using its local storage. This starter has no login, cloud sync, or shared student database. Each student can make their own copy and enter their own courses. Do not enter student ID numbers or other sensitive information.</p></div>
-  <div class="card"><h3>Grade-point scale</h3><div class="grade-scale" id="gradeScale"></div></div>
-  <div class="actions"><button class="primary" id="saveProfile">Save profile</button><button class="outline" id="exportBtn">Export my data</button><label class="file-btn">Import data<input type="file" id="importFile" accept="application/json"></label></div>
-</section>
+  <section class="hero">
+    <div><p class="eyebrow">YOUR PATHWAY AT A GLANCE</p><h2 id="welcomeTitle">Plan your TESL degree, your way.</h2><p class="sub">Drag courses between semesters. Your changes save automatically on this device.</p></div>
+    <div class="progress-card"><div class="progress-top"><span>Degree progress</span><strong id="progressText">0%</strong></div><div class="progress-track"><i id="progressBar"></i></div><div class="progress-foot"><b id="earnedText">0 credits earned</b><span id="remainingText">120 credits to go</span></div></div>
+  </section>
+  <section class="quick-stats">
+    <div><span class="stat-dot done"></span><strong id="completedCount">0</strong><small>Completed</small></div>
+    <div><span class="stat-dot active"></span><strong id="progressCount">0</strong><small>In progress</small></div>
+    <div><span class="stat-dot planned"></span><strong id="plannedCount">0</strong><small>Planned</small></div>
+    <div><span class="stat-dot left"></span><strong id="remainingCount">0</strong><small>Unscheduled</small></div>
+  </section>
+  <nav class="toolbar">
+    <div class="view-tabs"><button class="view-tab active" data-view="map">Degree map</button><button class="view-tab" data-view="courses">All courses</button><button class="view-tab" data-view="gpa">GPA</button></div>
+    <div class="toolbar-right"><span class="hint">↔ Scroll to see all years</span><button class="soft-btn" id="addTermBtn">＋ Add semester</button><button class="soft-btn" id="profileBtn">⚙ My plan</button></div>
+  </nav>
+  <section id="mapView" class="view active">
+    <div class="map-intro"><div><h3>Your semesters</h3><p>Move a course by dragging it into another semester.</p></div><div class="legend"><span><i class="legend-dot done"></i>Completed</span><span><i class="legend-dot progress"></i>In progress</span><span><i class="legend-dot planned"></i>Planned</span><span><i class="legend-dot left"></i>To plan</span></div></div>
+    <div id="yearBoard" class="year-board"></div>
+    <section class="unscheduled"><div class="unscheduled-head"><div><h3>Not scheduled yet</h3><p>Keep these here until you decide when to take them.</p></div><span id="unscheduledTotal" class="count-pill">0 courses</span></div><div id="unscheduledList" class="course-tray"></div></section>
+  </section>
+  <section id="coursesView" class="view">
+    <div class="section-title"><div><h3>All courses</h3><p>Tap any course to edit its details or status.</p></div><div class="filters"><input id="courseSearch" placeholder="Search courses"><select id="statusFilter"><option value="all">All statuses</option><option>Completed</option><option>In progress</option><option>Planned</option><option>Remaining</option><option>Unconfirmed</option></select></div></div>
+    <div id="allCourses" class="all-courses"></div>
+  </section>
+  <section id="gpaView" class="view">
+    <div class="section-title"><div><h3>GPA calculator</h3><p>Estimate a weighted GPA using graded courses.</p></div><button class="soft-btn" id="addGpaBtn">＋ Add grade</button></div>
+    <div class="gpa-banner"><span>Estimated GPA</span><strong id="gpaValue">—</strong><small id="gpaCredits">0 graded credits</small></div>
+    <div id="gpaRows" class="gpa-list"></div>
+    <p class="fine-print">Estimate only. Concordia's official GPA may differ due to repeats, exclusions, transfer credits and assessment rules. DISC and ungraded courses are excluded.</p>
+  </section>
+  <footer><span>Made for flexible planning · Not an official degree audit</span><button id="settingsLink">Personalize / backup</button></footer>
 </main>
-<dialog id="courseDialog"><form method="dialog" id="courseForm"><div class="dialog-head"><h3 id="dialogTitle">Add a course</h3><button class="x" value="cancel">×</button></div><input type="hidden" id="editId"><label>Course code or requirement<input id="editCode" required placeholder="e.g. TESL 331"></label><div class="settings-grid"><label>Credits<input id="editCredits" type="number" min="0" step="0.5" value="3" required></label><label>Category<input id="editCategory" placeholder="e.g. TESL core"></label><label>Status<select id="editStatus"><option>Remaining</option><option>Completed</option><option>In progress</option><option>Planned</option><option>Unconfirmed</option></select></label><label>Term<input id="editTerm" placeholder="e.g. Winter 2027"></label></div><label>Notes<textarea id="editNotes" rows="2" placeholder="Prerequisite, fixed term, elective group…"></textarea></label><div class="actions"><button class="primary" id="saveCourse" value="default">Save course</button><button class="outline danger" type="button" id="deleteCourse">Delete</button></div></form></dialog>
-<dialog id="termDialog"><form method="dialog" id="termForm"><div class="dialog-head"><h3>Add semester</h3><button class="x" value="cancel">×</button></div><label>Semester name<input id="newTermName" required placeholder="e.g. Winter 2028"></label><button class="primary" value="default">Add semester</button></form></dialog>
+
+<dialog id="courseDialog"><form method="dialog" id="courseForm">
+  <div class="dialog-head"><div><p class="eyebrow">COURSE DETAILS</p><h3 id="dialogTitle">Add a course</h3></div><button class="close" value="cancel">×</button></div>
+  <input type="hidden" id="editId">
+  <label>Course name or requirement<input id="editCode" required placeholder="e.g. TESL 331"></label>
+  <div class="form-grid"><label>Credits<input id="editCredits" type="number" min="0" step=".5" value="3" required></label><label>Category<input id="editCategory" placeholder="TESL core"></label></div>
+  <div class="form-grid"><label>Status<select id="editStatus"><option>Remaining</option><option>Completed</option><option>In progress</option><option>Planned</option><option>Unconfirmed</option></select></label><label>Semester<select id="editTerm"><option value="">Not scheduled</option></select></label></div>
+  <label>Notes <span class="optional">optional</span><textarea id="editNotes" rows="2" placeholder="Anything you want to remember…"></textarea></label>
+  <div class="dialog-actions"><button class="primary" value="default">Save course</button><button class="delete-btn" type="button" id="deleteCourse">Delete</button></div>
+</form></dialog>
+
+<dialog id="termDialog"><form method="dialog" id="termForm"><div class="dialog-head"><div><p class="eyebrow">BUILD YOUR TIMELINE</p><h3>Add a semester</h3></div><button class="close" value="cancel">×</button></div><label>Semester name<input id="newTermName" required placeholder="e.g. Fall 2029"></label><button class="primary full" value="default">Add semester</button></form></dialog>
+
+<dialog id="profileDialog"><form method="dialog" id="profileForm"><div class="dialog-head"><div><p class="eyebrow">YOUR SETTINGS</p><h3>Personalize your plan</h3></div><button class="close" value="cancel">×</button></div><label>Name or nickname<input id="studentName" placeholder="e.g. My TESL plan"></label><label>Degree credit target<input id="targetCredits" type="number" min="1" value="120"></label><div class="dialog-actions"><button class="primary" value="default">Save settings</button><button class="soft-btn" type="button" id="importBtn">Import backup</button><input type="file" id="importFile" accept="application/json" hidden></div><button class="delete-btn reset" type="button" id="resetBtn">Reset sample plan</button></form></dialog>
 <script src="app.js"></script>
 </body></html>
