@@ -12,18 +12,18 @@
 </header>
 <main>
   <section class="hero">
-    <div><p class="eyebrow">YOUR PATHWAY AT A GLANCE</p><h2 id="welcomeTitle">Plan your TESL degree, your way.</h2><p class="sub">Drag courses between semesters. Your changes save automatically on this device.</p></div>
+    <div><p class="eyebrow">YOUR PATHWAY AT A GLANCE</p><h2 id="welcomeTitle">Plan your TESL degree, your way.</h2><p class="sub" id="profileMeta">Drag courses between semesters. Your changes save automatically on this device.</p></div>
     <div class="progress-card"><div class="progress-top"><span>Degree progress</span><strong id="progressText">0%</strong></div><div class="progress-track"><i id="progressBar"></i></div><div class="progress-foot"><b id="earnedText">0 credits earned</b><span id="remainingText">120 credits to go</span></div></div>
   </section>
   <section class="quick-stats">
-    <div><span class="stat-dot done"></span><strong id="completedCount">0</strong><small>Completed</small></div>
-    <div><span class="stat-dot active"></span><strong id="progressCount">0</strong><small>In progress</small></div>
-    <div><span class="stat-dot planned"></span><strong id="plannedCount">0</strong><small>Planned</small></div>
-    <div><span class="stat-dot left"></span><strong id="remainingCount">0</strong><small>Unscheduled</small></div>
+    <div><span class="stat-dot done"></span><strong id="completedCount">0</strong><small>Credits completed</small></div>
+    <div><span class="stat-dot active"></span><strong id="progressCount">0</strong><small>Credits in progress</small></div>
+    <div><span class="stat-dot planned"></span><strong id="plannedCount">0</strong><small>Credits planned</small></div>
+    <div><span class="stat-dot left"></span><strong id="remainingCount">0</strong><small>Credits to plan</small></div>
   </section>
   <nav class="toolbar">
-    <div class="view-tabs"><button class="view-tab active" data-view="map">Degree map</button><button class="view-tab" data-view="courses">All courses</button><button class="view-tab" data-view="gpa">GPA</button></div>
-    <div class="toolbar-right"><span class="hint">↔ Scroll to see all years</span><button class="soft-btn" id="addTermBtn">＋ Add semester</button><button class="soft-btn" id="profileBtn">⚙ My plan</button></div>
+    <div class="view-tabs"><button class="view-tab active" data-view="map">Degree map</button><button class="view-tab" data-view="courses">Degree overview</button><button class="view-tab" data-view="gpa">GPA</button></div>
+    <div class="toolbar-right"><span class="hint">↔ Scroll to see all years</span><button class="soft-btn" id="addTermBtn">＋ Add semester</button><button class="soft-btn" id="profileBtn">Profile</button></div>
   </nav>
   <section id="mapView" class="view active">
     <div class="map-intro"><div><h3>Your semesters</h3><p>Move a course by dragging it into another semester.</p></div><div class="legend"><span><i class="legend-dot done"></i>Completed</span><span><i class="legend-dot progress"></i>In progress</span><span><i class="legend-dot planned"></i>Planned</span><span><i class="legend-dot left"></i>To plan</span></div></div>
@@ -31,8 +31,8 @@
     <section class="unscheduled"><div class="unscheduled-head"><div><h3>Not scheduled yet</h3><p>Keep these here until you decide when to take them.</p></div><span id="unscheduledTotal" class="count-pill">0 courses</span></div><div id="unscheduledList" class="course-tray"></div></section>
   </section>
   <section id="coursesView" class="view">
-    <div class="section-title"><div><h3>All courses</h3><p>Tap any course to edit its details or status.</p></div><div class="filters"><input id="courseSearch" placeholder="Search courses"><select id="statusFilter"><option value="all">All statuses</option><option>Completed</option><option>In progress</option><option>Planned</option><option>Remaining</option><option>Unconfirmed</option></select></div></div>
-    <div id="allCourses" class="all-courses"></div>
+    <div class="section-title"><div><h3>Your degree requirements</h3><p>A live overview of every course in your degree map. Changes here and on the map stay in sync.</p></div><div class="filters"><input id="courseSearch" placeholder="Find a course or requirement"></div></div>
+    <div id="overviewSummary" class="overview-summary"></div><div id="allCourses" class="overview-groups"></div>
   </section>
   <section id="gpaView" class="view">
     <div class="section-title"><div><h3>GPA calculator</h3><p>Estimate a weighted GPA using graded courses.</p></div><button class="soft-btn" id="addGpaBtn">＋ Add grade</button></div>
@@ -55,6 +55,6 @@
 
 <dialog id="termDialog"><form method="dialog" id="termForm"><div class="dialog-head"><div><p class="eyebrow">BUILD YOUR TIMELINE</p><h3>Add a semester</h3></div><button class="close" value="cancel">×</button></div><label>Semester name<input id="newTermName" required placeholder="e.g. Fall 2029"></label><button class="primary full" value="default">Add semester</button></form></dialog>
 
-<dialog id="profileDialog"><form method="dialog" id="profileForm"><div class="dialog-head"><div><p class="eyebrow">YOUR SETTINGS</p><h3>Personalize your plan</h3></div><button class="close" value="cancel">×</button></div><label>Name or nickname<input id="studentName" placeholder="e.g. My TESL plan"></label><label>Degree credit target<input id="targetCredits" type="number" min="1" value="120"></label><div class="dialog-actions"><button class="primary" value="default">Save settings</button><button class="soft-btn" type="button" id="importBtn">Import backup</button><input type="file" id="importFile" accept="application/json" hidden></div><button class="delete-btn reset" type="button" id="resetBtn">Reset sample plan</button></form></dialog>
+<dialog id="profileDialog"><form method="dialog" id="profileForm"><div class="dialog-head"><div><p class="eyebrow">YOUR SETTINGS</p><h3>Personalize your plan</h3></div><button class="close" value="cancel">×</button></div><label>Name or nickname<input id="studentName" placeholder="e.g. My TESL plan"></label><label>Year started<input id="startYear" type="number" min="2000" max="2100" placeholder="e.g. 2026"></label><div class="dialog-actions"><button class="primary" value="default">Save settings</button><button class="soft-btn" type="button" id="importBtn">Import backup</button><input type="file" id="importFile" accept="application/json" hidden></div><button class="delete-btn reset" type="button" id="resetBtn">Reset sample plan</button></form></dialog>
 <script src="app.js"></script>
 </body></html>
