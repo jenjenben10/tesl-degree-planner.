@@ -94,14 +94,23 @@ function renderMap(){
   }).join('')}
   <button class="soft-btn add-year-term" data-year="${y}">＋ Add semester</button></section>`;
  }).join('');
- let uns=data.courses.filter(c=>!c.term&&c.status!=='Completed'&&c.status!=='In progress');
- document.getElementById('unscheduledList').innerHTML=categoryRequirements.map(req=>{
-   const items=uns.filter(c=>c.category===req.name);
-   if(!items.length)return '';
-   const credits=sumCredits(items);
-   return `<section class="unscheduled-category"><div class="unscheduled-category-head"><strong>${esc(req.name)}</strong><span>${credits} credits still to schedule</span></div><div class="course-tray">${items.map(courseCard).join('')}</div></section>`;
- }).join('')+uns.filter(c=>!categoryRequirements.some(r=>r.name===c.category)).map(c=>`<section class="unscheduled-category"><div class="unscheduled-category-head"><strong>${esc(c.category||'Other / confirm')}</strong></div><div class="course-tray">${courseCard(c)}</div></section>`).join('')||'<span class="empty-drop">Everything is scheduled. Add a course from a semester or move one here.</span>';
- document.getElementById('unscheduledTotal').textContent=uns.length+' courses';
+ // Show every requirement here, not only unscheduled courses. This makes it a degree checklist.
+ const checklistGroups=categoryRequirements.map(req=>({name:req.name,credits:req.credits,description:req.description,items:data.courses.filter(c=>c.category===req.name)}));
+ const otherGroups=[...new Set(data.courses.map(c=>c.category||'Other / confirm').filter(cat=>!categoryRequirements.some(r=>r.name===cat)))].map(name=>({name,credits:null,description:name==='Exam / certification requirement'?'Separate zero-credit requirement':'Additional course category',items:data.courses.filter(c=>c.category===name)}));
+ const allGroups=[...checklistGroups,...otherGroups];
+ const statusLabel=s=>({'Completed':'Completed','In progress':'In progress','Planned':'Scheduled','Remaining':'To plan','Unconfirmed':'Check requirement'}[s]||s||'To plan');
+ const countCompleted=sumCredits(data.courses.filter(c=>c.status==='Completed'&&!String(c.category||'').startsWith('Exam')));
+ const countInProgress=sumCredits(data.courses.filter(c=>c.status==='In progress'&&!String(c.category||'').startsWith('Exam')));
+ document.getElementById('unscheduledList').innerHTML=`<div class="checklist-intro"><strong>${countCompleted} / ${DEGREE_CREDITS} credits completed</strong><span>${countInProgress} credits in progress · ${Math.max(0,DEGREE_CREDITS-countCompleted-countInProgress)} credits not yet completed</span></div>`+allGroups.map(group=>{
+   if(!group.items.length)return '';
+   const done=sumCredits(group.items.filter(c=>c.status==='Completed'));
+   const underway=sumCredits(group.items.filter(c=>c.status==='In progress'));
+   const planned=sumCredits(group.items.filter(c=>c.status==='Planned'));
+   const target=group.credits??sumCredits(group.items);
+   return `<section class="unscheduled-category checklist-category"><div class="unscheduled-category-head"><div><strong>${esc(group.name)}</strong><small>${esc(group.description||'')}</small></div><span>${done} / ${target} credits completed</span></div><div class="checklist-status-line">${underway} in progress · ${planned} scheduled · ${Math.max(0,target-done-underway-planned)} not yet scheduled</div><div class="course-tray">${group.items.map(c=>`<div class="checklist-course"><div class="checklist-course-main">${courseCard(c)}<span class="checklist-status status-${statusClass(c.status)}">${esc(statusLabel(c.status))}</span></div><small>${c.term?esc(c.term):'Not assigned to a semester'} · <button class="checklist-edit" data-checklist-edit="${c.id}">Edit course</button></small></div>`).join('')}</div></section>`;
+ }).join('')||'<span class="empty-drop">No courses in the checklist yet.</span>';
+ document.getElementById('unscheduledTotal').textContent=`${data.courses.length} courses / requirements`;
+ document.querySelectorAll('[data-checklist-edit]').forEach(b=>b.onclick=()=>editCourse(Number(b.dataset.checklistEdit)));
  wireDrag();
  document.querySelectorAll('[data-remove-term]').forEach(b=>b.onclick=()=>{let t=b.dataset.removeTerm;if(confirm('Remove '+t+'? Courses will return to Not scheduled yet.')){data.courses.filter(c=>c.term===t).forEach(c=>{c.term='';if(c.status==='Planned')c.status='Remaining'});data.terms=data.terms.filter(x=>x!==t);save()}});
  document.querySelectorAll('.add-year-term').forEach(b=>b.onclick=()=>{document.getElementById('newTermName').value='Fall '+b.dataset.year;document.getElementById('termDialog').showModal()});

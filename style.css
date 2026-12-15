@@ -56,3 +56,22 @@ footer span{max-width:900px;line-height:1.5}.brand-mark{font-size:22px}
 @media(max-width:760px){.category-progress{grid-template-columns:1fr}.gpa-row{grid-template-columns:minmax(0,1fr) 70px 130px 25px}.unscheduled-category-head{align-items:flex-start;flex-direction:column;gap:2px}}
 
 footer a{color:#718777;font-size:12px;text-decoration:underline;text-underline-offset:3px}
+
+
+/* Degree checklist: clear category summaries and course status labels. */
+.checklist-intro{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;padding:14px 16px;margin:0 0 14px;background:#f3f5ef;border:1px solid #e2e8dc;border-radius:12px;color:#435347;font-size:14px}
+.checklist-intro strong{font-size:15px}.checklist-intro span,.checklist-status-line{color:#68746b;font-size:13px}
+.checklist-category{padding:14px 0;border-bottom:1px solid #e8ebe5}
+.checklist-category .unscheduled-category-head{align-items:flex-start;gap:8px}
+.checklist-category .unscheduled-category-head>div{display:grid;gap:3px}
+.checklist-category .unscheduled-category-head small{font-size:12px;color:#7a837b;font-weight:400}
+.checklist-category .unscheduled-category-head>span{white-space:nowrap;font-size:13px;font-weight:650;color:#536456}
+.checklist-status-line{margin:6px 0 10px}
+.checklist-category .course-tray{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}
+.checklist-course{min-width:0;padding:9px 10px;background:#fbfcf9;border:1px solid #e7ebe4;border-radius:10px}
+.checklist-course-main{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.checklist-course .course-chip{flex:1;min-width:0;cursor:pointer}
+.checklist-course>small{display:block;margin:6px 0 0 2px;color:#7b847c;font-size:11px}
+.checklist-status{flex:none;padding:3px 7px;border-radius:20px;background:#edf0eb;color:#5c685e;font-size:10px;font-weight:650}
+.checklist-status.status-done{background:#e5efe5;color:#426447}.checklist-status.status-progress{background:#e9eff5;color:#52677e}.checklist-status.status-planned{background:#f1eee3;color:#796b43}
+.checklist-edit{padding:0;border:0;background:none;color:#607c65;text-decoration:underline;cursor:pointer;font:inherit}
