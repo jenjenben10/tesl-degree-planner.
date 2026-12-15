@@ -19,15 +19,16 @@
     <div><span class="stat-dot done"></span><strong id="completedCount">0</strong><small>Credits completed</small></div>
     <div><span class="stat-dot active"></span><strong id="progressCount">0</strong><small>Credits in progress</small></div>
     <div><span class="stat-dot planned"></span><strong id="plannedCount">0</strong><small>Credits planned</small></div>
-    <div><span class="stat-dot left"></span><strong id="remainingCount">0</strong><small>Credits to plan</small></div>
+    <div><span class="stat-dot left"></span><strong id="remainingCount">0</strong><small>Credits left to plan</small></div>
   </section>
+  <p id="creditNote" class="credit-note"></p>
   <nav class="toolbar">
     <div class="view-tabs"><button class="view-tab active" data-view="map">Degree map</button><button class="view-tab" data-view="courses">Degree overview</button><button class="view-tab" data-view="gpa">GPA</button></div>
     <div class="toolbar-right"><span class="hint">↔ Scroll to see all years</span><button class="soft-btn" id="addTermBtn">＋ Add semester</button></div>
   </nav>
   <section id="mapView" class="view active">
-    <div class="map-intro"><div><h3>Your semesters</h3><p>Move a course by dragging it into another semester.</p></div><div class="legend" aria-label="Course status key"><span class="legend-done"><i class="legend-dot"></i>Completed</span><span class="legend-progress"><i class="legend-dot"></i>In progress</span><span class="legend-planned"><i class="legend-dot"></i>Planned</span><span class="legend-left"><i class="legend-dot"></i>To plan</span></div></div>
-    <div id="yearBoard" class="year-board"></div>
+    <div class="map-panel"><div class="map-intro"><div><h3>Your semesters</h3><p>Each school year runs Summer → Fall → Winter. Drag a course into another semester to move it.</p></div><div class="legend" aria-label="Course status key"><span class="legend-done"><i class="legend-dot"></i>Completed</span><span class="legend-progress"><i class="legend-dot"></i>In progress</span><span class="legend-planned"><i class="legend-dot"></i>Planned</span><span class="legend-left"><i class="legend-dot"></i>To plan</span></div></div>
+    <div id="yearBoard" class="year-board"></div></div>
     <section class="unscheduled"><div class="unscheduled-head"><div><h3>Degree checklist</h3><p>Every required course, grouped by degree requirement. Check what is completed, in progress, scheduled, or still to plan.</p></div><span id="unscheduledTotal" class="count-pill">120-credit plan</span></div><div class="checklist-tools"><input id="checklistSearch" type="search" placeholder="Search courses or requirements" aria-label="Search degree checklist"><select id="checklistStatus" aria-label="Filter courses by status"><option value="all">All statuses</option><option value="Completed">Completed</option><option value="In progress">In progress</option><option value="Planned">Scheduled</option><option value="Remaining">To plan</option><option value="Unconfirmed">Check requirement</option></select></div><div id="unscheduledList" class="unscheduled-groups"></div></section>
   </section>
   <section id="coursesView" class="view">
@@ -53,7 +54,7 @@
   <div class="dialog-actions"><button class="primary" value="default">Save course</button><button class="delete-btn" type="button" id="deleteCourse">Delete</button></div>
 </form></dialog>
 
-<dialog id="termDialog"><form method="dialog" id="termForm"><div class="dialog-head"><div><p class="eyebrow">BUILD YOUR TIMELINE</p><h3>Add a semester</h3></div><button class="close" value="cancel">×</button></div><label>Semester name<input id="newTermName" required placeholder="e.g. Fall 2029"></label><button class="primary full" value="default">Add semester</button></form></dialog>
+<dialog id="termDialog"><form method="dialog" id="termForm"><div class="dialog-head"><div><p class="eyebrow">BUILD YOUR TIMELINE</p><h3>Add a semester</h3></div><button class="close" value="cancel">×</button></div><label>Semester name<input id="newTermName" required placeholder="e.g. Summer 2027, Fall 2027 or Winter 2028"></label><button class="primary full" value="default">Add semester</button></form></dialog>
 
 <dialog id="profileDialog"><form method="dialog" id="profileForm"><div class="dialog-head"><div><p class="eyebrow">YOUR SETTINGS</p><h3>Personalize your plan</h3></div><button class="close" value="cancel">×</button></div><label>Name or nickname<input id="studentName" placeholder="e.g. My TESL plan"></label><label>Year started<input id="startYear" type="number" min="2000" max="2100" placeholder="e.g. 2026"></label>
   <div class="settings-divider"><span>Appearance</span><small>Make your planner comfortable to use.</small></div>
