@@ -137,3 +137,44 @@ footer a{color:#718777;font-size:12px;text-decoration:underline;text-underline-o
 :root[data-mode="dark"] .semester-foot,:root[data-mode="dark"] .semester-head{border-color:var(--line)}
 :root[data-mode="dark"] dialog::backdrop{background:#050806bb}
 @media(max-width:760px){.unscheduled{padding:15px}.checklist-summary{padding:12px}.checklist-summary-progress small{font-size:9px}.checklist-category .course-tray{grid-template-columns:1fr}}
+
+/* Final polish: theme-aware highlights, clearer status contrast, and softer semester cards. */
+:root[data-theme="sage"]{--accent-wash:#edf3ed;--accent-ink:#405d47;--done-bg:#e7f0e7;--done-ink:#365640;--progress-bg:#e8f0ef;--progress-ink:#355d58;--planned-bg:#f7efdf;--planned-ink:#70572c;--neutral-bg:#eef1ed;--neutral-ink:#536057}
+:root[data-theme="ocean"]{--accent-wash:#eaf2f6;--accent-ink:#3f6172;--done-bg:#e6f0f4;--done-ink:#36596a;--progress-bg:#e5eff4;--progress-ink:#365c70;--planned-bg:#f5efe3;--planned-ink:#705b38;--neutral-bg:#edf1f2;--neutral-ink:#52636b}
+:root[data-theme="clay"]{--accent-wash:#f5eee9;--accent-ink:#76503f;--done-bg:#f3e8e2;--done-ink:#744d3d;--progress-bg:#eaf0ef;--progress-ink:#3e625c;--planned-bg:#f5eddf;--planned-ink:#765d35;--neutral-bg:#f1efec;--neutral-ink:#655b55}
+
+.brand-mark,.view-tab.active{background:var(--accent-wash);color:var(--accent-ink)}
+.progress-track i,.category-track i{background:var(--sage)}
+.progress-foot b,.checklist-summary-progress b,.category-progress-top b{color:var(--accent-ink)}
+.checklist-intro,.gpa-banner{background:var(--accent-wash);color:var(--ink)}
+.checklist-intro strong{color:var(--accent-ink)}
+.gpa-banner span{color:var(--accent-ink)}
+.course-chip.done,.checklist-status.status-done{background:var(--done-bg);color:var(--done-ink);border-color:color-mix(in srgb,var(--done-ink) 13%,transparent)}
+.course-chip.progress,.checklist-status.status-progress{background:var(--progress-bg);color:var(--progress-ink);border-color:color-mix(in srgb,var(--progress-ink) 13%,transparent)}
+.course-chip.planned,.checklist-status.status-planned{background:var(--planned-bg);color:var(--planned-ink);border-color:color-mix(in srgb,var(--planned-ink) 13%,transparent)}
+.course-chip.left,.checklist-status.status-left{background:var(--neutral-bg);color:var(--neutral-ink);border-color:color-mix(in srgb,var(--neutral-ink) 13%,transparent)}
+.checklist-status{font-size:11px;font-weight:700;padding:4px 9px;line-height:1.3;white-space:nowrap}
+.semester{border:1px solid color-mix(in srgb,var(--sage) 17%,var(--line));border-radius:23px;background:var(--white);padding:16px;box-shadow:0 7px 22px rgba(43,59,48,.045)}
+.semester.drag-over{border:2px dashed var(--sage);background:var(--accent-wash)}
+.semester-head strong{font-size:15px;letter-spacing:-.01em}
+.semester-foot{border-color:color-mix(in srgb,var(--line) 75%,transparent)}
+.semester-foot .add-in-semester{color:var(--accent-ink)}
+.checklist-tools{display:flex;gap:9px;align-items:center;margin:0 0 14px}
+.checklist-tools input,.checklist-tools select{min-height:40px;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);padding:9px 12px;font:13px Avenir,"Avenir Next","Helvetica Neue",Arial,sans-serif;outline:none}
+.checklist-tools input{flex:1;min-width:160px}
+.checklist-tools select{min-width:155px}
+.checklist-tools input:focus,.checklist-tools select:focus{border-color:var(--sage);box-shadow:0 0 0 3px var(--accent-wash)}
+:root[data-mode="dark"]{--accent-wash:#29372e;--accent-ink:#c7d9ca;--done-bg:#2d4534;--done-ink:#d1e8d4;--progress-bg:#2b4145;--progress-ink:#d0e4e7;--planned-bg:#49402d;--planned-ink:#f0dfb9;--neutral-bg:#333d36;--neutral-ink:#d4ddd6}
+:root[data-theme="ocean"][data-mode="dark"]{--accent-wash:#293943;--accent-ink:#c8dce7;--done-bg:#2b414b;--done-ink:#d0e4ec;--progress-bg:#2b414b;--progress-ink:#d0e4ec}
+:root[data-theme="clay"][data-mode="dark"]{--accent-wash:#40332e;--accent-ink:#ead0c1;--done-bg:#49352e;--done-ink:#f0d8cb;--progress-bg:#2e4140;--progress-ink:#d1e5df}
+:root[data-mode="dark"] .checklist-tools input,:root[data-mode="dark"] .checklist-tools select{background:#19221c;color:var(--ink);border-color:var(--line)}
+:root[data-mode="dark"] .semester{background:var(--white);border-color:var(--line);box-shadow:0 7px 22px rgba(0,0,0,.12)}
+:root[data-mode="dark"] .course-chip.done,:root[data-mode="dark"] .course-chip.progress,:root[data-mode="dark"] .course-chip.planned,:root[data-mode="dark"] .course-chip.left{background:var(--done-bg);color:var(--done-ink);border-color:transparent}
+:root[data-mode="dark"] .course-chip.progress{background:var(--progress-bg);color:var(--progress-ink)}
+:root[data-mode="dark"] .course-chip.planned{background:var(--planned-bg);color:var(--planned-ink)}
+:root[data-mode="dark"] .course-chip.left{background:var(--neutral-bg);color:var(--neutral-ink)}
+:root[data-mode="dark"] .checklist-status{background:var(--neutral-bg);color:var(--neutral-ink)}
+:root[data-mode="dark"] .checklist-status.status-done{background:var(--done-bg);color:var(--done-ink)}
+:root[data-mode="dark"] .checklist-status.status-progress{background:var(--progress-bg);color:var(--progress-ink)}
+:root[data-mode="dark"] .checklist-status.status-planned{background:var(--planned-bg);color:var(--planned-ink)}
+@media(max-width:760px){.checklist-tools{align-items:stretch;flex-direction:column}.checklist-tools input,.checklist-tools select{width:100%}.semester{border-radius:21px;padding:14px}}
