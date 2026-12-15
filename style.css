@@ -75,3 +75,65 @@ footer a{color:#718777;font-size:12px;text-decoration:underline;text-underline-o
 .checklist-status{flex:none;padding:3px 7px;border-radius:20px;background:#edf0eb;color:#5c685e;font-size:10px;font-weight:650}
 .checklist-status.status-done{background:#e5efe5;color:#426447}.checklist-status.status-progress{background:#e9eff5;color:#52677e}.checklist-status.status-planned{background:#f1eee3;color:#796b43}
 .checklist-edit{padding:0;border:0;background:none;color:#607c65;text-decoration:underline;cursor:pointer;font:inherit}
+
+/* Softer semester layout and a quieter, collapsible degree checklist. */
+.year-column{background:transparent;border:0;padding:8px 7px;border-radius:22px}
+.year-head{padding:3px 8px 13px}
+.semester{border:1px solid color-mix(in srgb,var(--line) 72%,transparent);border-radius:19px;padding:15px;margin-bottom:13px;min-height:136px;box-shadow:0 5px 18px rgba(43,59,48,.035)}
+.semester-head{padding-bottom:8px;border-bottom:1px solid var(--line);margin-bottom:11px}
+.semester.drag-over{border:2px dashed var(--sage);background:var(--sage-light)}
+.course-chip{border-radius:12px;padding:10px 12px}
+.semester-foot{border-top:1px solid var(--line);padding-top:11px;margin-top:12px}
+.unscheduled{border:0;border-radius:20px;padding:20px 22px;box-shadow:0 5px 22px rgba(43,59,48,.035)}
+.unscheduled-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.checklist-intro{background:var(--sage-light);border:0;border-radius:14px;padding:13px 16px}
+.unscheduled-groups{gap:7px}
+.checklist-category{padding:0;border:1px solid var(--line);border-radius:14px;background:var(--white);overflow:hidden}
+.checklist-summary{list-style:none;display:flex;align-items:center;gap:12px;padding:14px 15px;cursor:pointer;min-height:66px}
+.checklist-summary::-webkit-details-marker{display:none}
+.checklist-category-name{display:grid;gap:3px;min-width:0;flex:1}
+.checklist-category-name strong{font-size:14px;color:var(--ink)}
+.checklist-category-name small{font-size:11px;color:var(--muted);font-weight:400}
+.checklist-summary-progress{display:grid;text-align:right;gap:1px;white-space:nowrap}
+.checklist-summary-progress b{font-size:13px;color:var(--sage-dark)}
+.checklist-summary-progress small{font-size:10px;color:var(--muted)}
+.checklist-chevron{color:var(--muted);font-size:18px;transition:transform .18s}
+.checklist-category[open] .checklist-chevron{transform:rotate(180deg)}
+.checklist-expanded{padding:0 15px 15px}
+.checklist-status-line{margin:0 0 11px;font-size:11px}
+.checklist-category .course-tray{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:9px}
+.checklist-course{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--paper)}
+.checklist-course>small{font-size:10px}
+.settings-divider{border-top:1px solid var(--line);padding-top:14px;margin-top:18px;display:grid;gap:3px;color:var(--ink);font-size:13px;font-weight:700}
+.settings-divider small{font-size:11px;color:var(--muted);font-weight:400}
+
+/* Three coordinated colour palettes. */
+:root[data-theme="sage"]{--sage:#718b78;--sage-dark:#526d59;--sage-light:#edf3ed;--mint:#edf3ef;--sand:#f7f2e8;--rose:#f5eeeb}
+:root[data-theme="ocean"]{--sage:#66879a;--sage-dark:#466778;--sage-light:#eaf2f6;--mint:#edf4f6;--sand:#f2f3ef;--rose:#f4eeee}
+:root[data-theme="clay"]{--sage:#a87965;--sage-dark:#805744;--sage-light:#f5eee9;--mint:#f3eeea;--sand:#f7f0e6;--rose:#f5ece9}
+:root[data-mode="dark"]{--ink:#e8eee9;--muted:#a3b0a7;--paper:#171e1a;--white:#222b25;--line:#39453d;--sage-light:#29372e;--mint:#293831;--sand:#39352b;--rose:#392e2b;--shadow:0 8px 24px rgba(0,0,0,.18)}
+:root[data-mode="dark"] body{background:var(--paper);color:var(--ink)}
+:root[data-mode="dark"] .topbar,:root[data-mode="dark"] .quick-stats,:root[data-mode="dark"] .progress-card,:root[data-mode="dark"] .unscheduled,:root[data-mode="dark"] .overview-summary>div,:root[data-mode="dark"] .overview-group,:root[data-mode="dark"] .overview-row,:root[data-mode="dark"] .category-progress-card,:root[data-mode="dark"] .gpa-row,:root[data-mode="dark"] dialog,:root[data-mode="dark"] .checklist-category{background:var(--white);color:var(--ink);border-color:var(--line)}
+:root[data-mode="dark"] .overview-group-head,:root[data-mode="dark"] .checklist-course,:root[data-mode="dark"] .checklist-intro{background:var(--sage-light);border-color:var(--line);color:var(--ink)}
+:root[data-mode="dark"] .semester{background:#202923;border-color:var(--line);box-shadow:none}
+:root[data-mode="dark"] .course-chip.done{background:#2c4031;color:#c2ddc6;border-color:#405b47}
+:root[data-mode="dark"] .course-chip.progress{background:#293c3a;color:#c1dcd5;border-color:#3e5a55}
+:root[data-mode="dark"] .course-chip.planned{background:#403a2c;color:#e4d5ad;border-color:#5c5037}
+:root[data-mode="dark"] .course-chip.left{background:#303833;color:#c3cec6;border-color:#46534a}
+:root[data-mode="dark"] .checklist-course{background:#1d2620;border-color:var(--line)}
+:root[data-mode="dark"] .checklist-status{background:#354139;color:#d2ddd4}
+:root[data-mode="dark"] .checklist-status.status-done{background:#2c4934;color:#c2ddc6}
+:root[data-mode="dark"] .checklist-status.status-progress{background:#2d4148;color:#c6dce4}
+:root[data-mode="dark"] .checklist-status.status-planned{background:#49412e;color:#e5d8b4}
+:root[data-mode="dark"] .gpa-banner{background:var(--sage-light)}
+:root[data-mode="dark"] .gpa-banner span,:root[data-mode="dark"] .gpa-banner small{color:var(--muted)}
+:root[data-mode="dark"] .filters input,:root[data-mode="dark"] .gpa-row input,:root[data-mode="dark"] .gpa-row select,:root[data-mode="dark"] label input,:root[data-mode="dark"] label select,:root[data-mode="dark"] label textarea{background:#19221c;color:var(--ink);border-color:var(--line)}
+:root[data-mode="dark"] .icon-btn,:root[data-mode="dark"] .soft-btn{background:#29342d;color:var(--ink);border-color:var(--line)}
+:root[data-mode="dark"] .primary{background:var(--sage-dark)}
+:root[data-mode="dark"] .close{background:#344139;color:var(--ink)}
+:root[data-mode="dark"] .progress-track,:root[data-mode="dark"] .category-track{background:#3a463e}
+:root[data-mode="dark"] .category-track i{background:var(--sage)}
+:root[data-mode="dark"] .checklist-category-name strong,:root[data-mode="dark"] .checklist-category .unscheduled-category-head>span,:root[data-mode="dark"] .category-progress-top b{color:var(--ink)}
+:root[data-mode="dark"] .semester-foot,:root[data-mode="dark"] .semester-head{border-color:var(--line)}
+:root[data-mode="dark"] dialog::backdrop{background:#050806bb}
+@media(max-width:760px){.unscheduled{padding:15px}.checklist-summary{padding:12px}.checklist-summary-progress small{font-size:9px}.checklist-category .course-tray{grid-template-columns:1fr}}

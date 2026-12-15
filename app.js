@@ -26,6 +26,9 @@ function defaultData(){return {profile:{name:'',startYear:''},target:DEGREE_CRED
 let data;try{data=JSON.parse(localStorage.getItem(KEY))||defaultData()}catch(e){data=defaultData()}
 if(!data.profile)data.profile={name:'',startYear:''};
 if(data.profile.startYear===undefined)data.profile.startYear='';
+if(!data.profile.colorTheme)data.profile.colorTheme='sage';
+if(!data.profile.displayMode)data.profile.displayMode='light';
+applyAppearance();
 data.target=DEGREE_CREDITS;
 if(!Array.isArray(data.terms))data.terms=[];
 if(!Array.isArray(data.courses))data.courses=[];
@@ -52,7 +55,8 @@ flexible.forEach(([cat,target,items])=>{
 if(!data.courses.some(c=>c.code==='EDUC 200'))data.courses.push({id:data.nextId++,code:'EDUC 200',credits:0,category:'Exam / certification requirement',status:'Remaining',term:'',notes:'Zero-credit English proficiency exam; must be passed before the third internship'});
 // Backfill GPA rows for any course already marked completed in an existing local plan.
 data.courses.filter(c=>c.status==='Completed').forEach(c=>{if(!data.gpa.some(g=>g.courseId===c.id))data.gpa.push({id:data.nextId++,courseId:c.id,course:c.code,credits:c.credits,grade:''});});
-function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));applyAppearance();render()}
+function applyAppearance(){document.documentElement.dataset.theme=data?.profile?.colorTheme||'sage';document.documentElement.dataset.mode=data?.profile?.displayMode||'light';}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function statusClass(s){return s==='Completed'?'done':s==='In progress'?'progress':s==='Planned'?'planned':'left'}
 function nav(view){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===view+'View'));document.querySelectorAll('.view-tab').forEach(x=>x.classList.toggle('active',x.dataset.view===view))}
@@ -107,7 +111,7 @@ function renderMap(){
    const underway=sumCredits(group.items.filter(c=>c.status==='In progress'));
    const planned=sumCredits(group.items.filter(c=>c.status==='Planned'));
    const target=group.credits??sumCredits(group.items);
-   return `<section class="unscheduled-category checklist-category"><div class="unscheduled-category-head"><div><strong>${esc(group.name)}</strong><small>${esc(group.description||'')}</small></div><span>${done} / ${target} credits completed</span></div><div class="checklist-status-line">${underway} in progress · ${planned} scheduled · ${Math.max(0,target-done-underway-planned)} not yet scheduled</div><div class="course-tray">${group.items.map(c=>`<div class="checklist-course"><div class="checklist-course-main">${courseCard(c)}<span class="checklist-status status-${statusClass(c.status)}">${esc(statusLabel(c.status))}</span></div><small>${c.term?esc(c.term):'Not assigned to a semester'} · <button class="checklist-edit" data-checklist-edit="${c.id}">Edit course</button></small></div>`).join('')}</div></section>`;
+   return `<details class="unscheduled-category checklist-category"><summary class="checklist-summary"><span class="checklist-category-name"><strong>${esc(group.name)}</strong><small>${esc(group.description||'')}</small></span><span class="checklist-summary-progress"><b>${done} / ${target}</b><small>credits completed</small></span><span class="checklist-chevron" aria-hidden="true">⌄</span></summary><div class="checklist-expanded"><div class="checklist-status-line">${underway} in progress · ${planned} scheduled · ${Math.max(0,target-done-underway-planned)} not yet scheduled</div><div class="course-tray">${group.items.map(c=>`<div class="checklist-course"><div class="checklist-course-main">${courseCard(c)}<span class="checklist-status status-${statusClass(c.status)}">${esc(statusLabel(c.status))}</span></div><small>${c.term?esc(c.term):'Not assigned to a semester'} · <button class="checklist-edit" data-checklist-edit="${c.id}">Edit course</button></small></div>`).join('')}</div></div></details>`;
  }).join('')||'<span class="empty-drop">No courses in the checklist yet.</span>';
  document.getElementById('unscheduledTotal').textContent=`${data.courses.length} courses / requirements`;
  document.querySelectorAll('[data-checklist-edit]').forEach(b=>b.onclick=()=>editCourse(Number(b.dataset.checklistEdit)));
@@ -201,9 +205,9 @@ function renderGpa(){
  document.querySelectorAll('[data-ggrade]').forEach(e=>e.onchange=()=>{data.gpa.find(g=>g.id===+e.dataset.ggrade).grade=e.value;save()});
  document.querySelectorAll('[data-gdelete]').forEach(e=>e.onclick=()=>{data.gpa=data.gpa.filter(g=>g.id!==+e.dataset.gdelete);save()});
 }
-function openProfile(){document.getElementById('studentName').value=data.profile.name||'';document.getElementById('startYear').value=data.profile.startYear||'';document.getElementById('profileDialog').showModal()}
+function openProfile(){document.getElementById('studentName').value=data.profile.name||'';document.getElementById('startYear').value=data.profile.startYear||'';document.getElementById('colorTheme').value=data.profile.colorTheme||'sage';document.getElementById('displayMode').value=data.profile.displayMode||'light';document.getElementById('profileDialog').showModal()}
 document.getElementById('profileBtn').onclick=openProfile;document.getElementById('settingsLink').onclick=openProfile;
-document.getElementById('profileForm').onsubmit=e=>{e.preventDefault();data.profile={name:document.getElementById('studentName').value.trim(),startYear:document.getElementById('startYear').value.trim()};document.getElementById('profileDialog').close();save()};
+document.getElementById('profileForm').onsubmit=e=>{e.preventDefault();data.profile={...data.profile,name:document.getElementById('studentName').value.trim(),startYear:document.getElementById('startYear').value.trim(),colorTheme:document.getElementById('colorTheme').value,displayMode:document.getElementById('displayMode').value};document.getElementById('profileDialog').close();save()};
 function exportData(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='my-tesl-planner-backup.json';a.click();URL.revokeObjectURL(a.href)}
 document.getElementById('exportBtn').onclick=exportData;
 document.getElementById('importBtn').onclick=()=>document.getElementById('importFile').click();
