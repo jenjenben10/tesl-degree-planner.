@@ -69,7 +69,8 @@ data.courses.forEach(c=>{
  if(electiveMatch)c.code=`Approved elective — choose course ${electiveMatch[1]}`;
 });
 
-function fixStatuses(){data.courses.forEach(c=>{if(c.term&&c.status==='Remaining')c.status='Planned';if(!c.term&&c.status==='Planned')c.status='Remaining'})}
+const MAP_STATUSES=['Completed','In progress','Planned'];
+function fixStatuses(){data.courses.forEach(c=>{if(c.term&&c.status==='Remaining')c.status='Planned';if(!c.term&&MAP_STATUSES.includes(c.status))c.status='Remaining'})}
 const sumCreditsList=l=>l.reduce((n,c)=>n+Math.max(0,Number(c.credits)||0),0);
 function reconcilePlaceholders(){
  FLEX.forEach(([cat,target,names,note])=>{
@@ -103,7 +104,8 @@ function normalizeAll(backfill){
  data.courses.forEach(c=>{const o=OFFICIAL[c.code];if(o){c.credits=o[0];c.category=o[1]}else if(!isPlaceholder(c)&&['TESL','EDUC','English composition'].includes(c.category))c.category='Approved elective'});
  fixStatuses();
  reconcilePlaceholders();
- if(backfill)data.courses.filter(c=>c.status==='Completed'&&c.credits>0).forEach(c=>{if(!data.gpa.some(g=>g.courseId===c.id))data.gpa.push({id:data.nextId++,courseId:c.id,course:c.code,credits:c.credits,grade:''})});
+ if(backfill)data.courses.filter(c=>c.status==='Completed'&&c.term&&c.credits>0).forEach(c=>{if(!data.gpa.some(g=>g.courseId===c.id))data.gpa.push({id:data.nextId++,courseId:c.id,course:c.code,credits:c.credits,grade:''})});
+ data.gpa=data.gpa.filter(g=>{if(!g.courseId)return true;const c=data.courses.find(x=>x.id===g.courseId);return !!c&&c.status==='Completed'&&!!c.term});
  const seen=new Set();data.gpa=data.gpa.filter(g=>{if(!g.courseId)return true;if(seen.has(g.courseId))return false;seen.add(g.courseId);return true});
  data.gpa.forEach(g=>{const c=data.courses.find(x=>x.id===g.courseId);if(c){g.course=c.code;g.credits=c.credits}});
 }
@@ -205,7 +207,7 @@ function renderMap(){
  document.querySelectorAll('.checklist-category').forEach(d=>d.addEventListener('toggle',()=>{d.open?openCats.add(d.dataset.cat):openCats.delete(d.dataset.cat)}));
  document.querySelectorAll('[data-checklist-edit]').forEach(b=>b.onclick=()=>editCourse(Number(b.dataset.checklistEdit)));
  wireDrag();
- document.querySelectorAll('[data-remove-term]').forEach(b=>b.onclick=()=>{let t=b.dataset.removeTerm;if(confirm('Remove '+t+'? Courses will return to Not scheduled yet.')){data.courses.filter(c=>c.term===t).forEach(c=>{c.term='';if(c.status==='Planned')c.status='Remaining'});data.terms=data.terms.filter(x=>x!==t);save()}});
+ document.querySelectorAll('[data-remove-term]').forEach(b=>b.onclick=()=>{let t=b.dataset.removeTerm;if(confirm('Remove '+t+'? Courses will return to Not scheduled yet.')){data.courses.filter(c=>c.term===t).forEach(c=>{c.term='';c.status='Remaining'});data.terms=data.terms.filter(x=>x!==t);save()}});
  document.querySelectorAll('[data-add-term]').forEach(b=>b.onclick=()=>{const t=b.dataset.addTerm;if(!data.terms.includes(t))data.terms.push(t);save()});
  document.getElementById('addYearBtn').onclick=()=>{const ys=data.years.concat(data.terms.map(yearOf)).filter(y=>/^\d{4}$/.test(y)).map(Number);document.getElementById('newYearValue').value=ys.length?Math.min(...ys)-1:new Date().getFullYear()-1;document.getElementById('yearDialog').showModal()};
  document.querySelectorAll('[data-remove-year]').forEach(b=>b.onclick=()=>{data.years=data.years.filter(y=>y!==b.dataset.removeYear);save()});
@@ -220,6 +222,8 @@ function wireDrag(){
 }
 function moveCourse(id,term){let c=data.courses.find(x=>x.id===Number(id));if(!c)return;c.term=term;if(term&&c.status!=='Completed'&&c.status!=='In progress')c.status='Planned';if(!term&&c.status==='Planned')c.status='Remaining';if(term&&!data.terms.includes(term))data.terms.push(term);save()}
 const cd=document.getElementById('courseDialog');
+function syncStatusByTerm(){const t=document.getElementById('editTerm').value,s=document.getElementById('editStatus');[...s.options].forEach(o=>{o.disabled=!t&&MAP_STATUSES.includes(o.value)});if(!t&&MAP_STATUSES.includes(s.value))s.value='Remaining';if(t&&s.value==='Remaining')s.value='Planned'}
+document.getElementById('editTerm').addEventListener('change',syncStatusByTerm);
 function editCourse(id,preselectedTerm=''){
  let c=data.courses.find(x=>x.id===id);
  document.getElementById('dialogTitle').textContent=c?'Edit course':'Add a course';
@@ -230,7 +234,7 @@ function editCourse(id,preselectedTerm=''){
  document.getElementById('editStatus').value=c?.status||(preselectedTerm?'Planned':'Remaining');
  let opts=['',...data.terms];document.getElementById('editTerm').innerHTML=opts.map(t=>`<option value="${esc(t)}">${t?esc(t):'Not scheduled'}</option>`).join('');
  document.getElementById('editTerm').value=c?.term||preselectedTerm||'';
- document.getElementById('editNotes').value=c?.notes||'';
+ document.getElementById('editNotes').value=c?.notes||'';syncStatusByTerm();
  const locked=!!(c&&OFFICIAL[c.code]),prot=!!(c&&isProtected(c));
  document.getElementById('editCode').readOnly=locked;document.getElementById('editCredits').readOnly=locked;document.getElementById('editCategory').disabled=locked;
  const del=document.getElementById('deleteCourse');del.textContent=prot?'Remove from semester':'Delete';del.style.display=c&&(!prot||c.term)?'inline-block':'none';
@@ -251,14 +255,14 @@ document.getElementById('courseForm').onsubmit=e=>{
  let v={code,credits:o?o[0]:Number(document.getElementById('editCredits').value),category:o?o[1]:document.getElementById('editCategory').value.trim(),status:document.getElementById('editStatus').value,term:document.getElementById('editTerm').value,notes:document.getElementById('editNotes').value.trim()};
  if(!(v.credits>=0))v.credits=0;
  if(v.term&&v.status==='Remaining')v.status='Planned';
- if(!v.term&&v.status==='Planned')v.status='Remaining';
+ if(!v.term&&MAP_STATUSES.includes(v.status))v.status='Remaining';
  if(c){if(!v.notes&&c.notes)v.notes=c.notes;Object.assign(c,v)}else data.courses.push({id:data.nextId++,...v});
  const saved=c||data.courses[data.courses.length-1];
- if(v.status==='Completed'&&v.credits>0&&!data.gpa.some(g=>g.courseId===saved.id))data.gpa.push({id:data.nextId++,courseId:saved.id,course:saved.code,credits:saved.credits,grade:''});
+ if(v.status==='Completed'&&v.term&&v.credits>0&&!data.gpa.some(g=>g.courseId===saved.id))data.gpa.push({id:data.nextId++,courseId:saved.id,course:saved.code,credits:saved.credits,grade:''});
  if(v.term&&!data.terms.includes(v.term))data.terms.push(v.term);
  cd.close();save();
 };
-document.getElementById('deleteCourse').onclick=()=>{let id=Number(document.getElementById('editId').value);const c=data.courses.find(x=>x.id===id);if(c&&isProtected(c)){c.term='';if(c.status==='Planned')c.status='Remaining'}else{data.courses=data.courses.filter(c=>c.id!==id);data.gpa=data.gpa.filter(g=>g.courseId!==id)}cd.close();save()};
+document.getElementById('deleteCourse').onclick=()=>{let id=Number(document.getElementById('editId').value);const c=data.courses.find(x=>x.id===id);if(c&&isProtected(c)){c.term='';c.status='Remaining'}else{data.courses=data.courses.filter(c=>c.id!==id);data.gpa=data.gpa.filter(g=>g.courseId!==id)}cd.close();save()};
 document.getElementById('yearForm').onsubmit=e=>{e.preventDefault();const y=String(Math.round(Number(document.getElementById('newYearValue').value)));
  if(!/^(19|20)\d{2}$/.test(y)){alert('Please enter a four-digit start year, for example 2019.');return}
  const exists=data.years.includes(y)||data.terms.some(t=>yearOf(t)===y);
@@ -292,7 +296,7 @@ function renderCourses(){
 document.getElementById('courseSearch').oninput=renderCourses;
 document.getElementById('checklistSearch').oninput=renderMap;
 document.getElementById('checklistStatus').onchange=renderMap;
-function gpaRows(){return data.gpa.filter(g=>{const c=data.courses.find(x=>x.id===g.courseId);return !c||c.status==='Completed'})}
+function gpaRows(){return data.gpa.filter(g=>{if(!g.courseId)return true;const c=data.courses.find(x=>x.id===g.courseId);return !!c&&c.status==='Completed'&&!!c.term})}
 function renderGpa(){
  let credits=0,quality=0;
  gpaRows().forEach(g=>{if(g.grade&&g.grade in gradePoints&&Number(g.credits)>0){credits+=Number(g.credits);quality+=gradePoints[g.grade]*Number(g.credits)}});
