@@ -117,6 +117,7 @@ function statusClass(s){return s==='Completed'?'done':s==='In progress'?'progres
 function nav(view){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===view+'View'));document.querySelectorAll('.view-tab').forEach(x=>x.classList.toggle('active',x.dataset.view===view))}
 document.querySelectorAll('.view-tab').forEach(b=>b.onclick=()=>nav(b.dataset.view));
 function render(){renderStats();renderMap();renderCourses();renderGpa();document.getElementById('welcomeTitle').textContent='Plan your TESL degree';
+ const nm=(data.profile.name||'').trim(),ttl=nm?`${nm}\u2019s degree planner`:'TESL degree planner';document.getElementById('siteTitle').textContent=ttl;document.title=ttl;
  const who=data.profile.name?`${esc(data.profile.name)} · `:'';
  const started=data.profile.startYear?`Started ${esc(data.profile.startYear)} · `:'';
  document.getElementById('profileMeta').textContent=who+started+'Drag courses between semesters. Changes save on this device.'}
