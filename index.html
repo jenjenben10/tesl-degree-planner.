@@ -19,28 +19,28 @@
     <div><span class="stat-dot done"></span><strong id="completedCount">0</strong><small>Credits completed</small></div>
     <div><span class="stat-dot active"></span><strong id="progressCount">0</strong><small>Credits in progress</small></div>
     <div><span class="stat-dot planned"></span><strong id="plannedCount">0</strong><small>Credits planned</small></div>
-    <div><span class="stat-dot left"></span><strong id="remainingCount">0</strong><small>Credits left to plan</small></div>
+    <div><span class="stat-dot left"></span><strong id="remainingCount">0</strong><small>Credits remaining</small></div>
   </section>
   <p id="creditNote" class="credit-note"></p>
   <nav class="toolbar">
     <div class="view-tabs"><button class="view-tab active" data-view="map">Degree map</button><button class="view-tab" data-view="courses">Degree overview</button><button class="view-tab" data-view="gpa">GPA</button></div>
-    <div class="toolbar-right"><span class="hint">↔ Scroll to see all years</span><button class="soft-btn" id="addTermBtn">＋ Add semester</button></div>
+    <div class="toolbar-right"><span class="hint">↔ Scroll to see all years</span></div>
   </nav>
   <section id="mapView" class="view active">
-    <div class="map-panel"><div class="map-intro"><div><h3>Your semesters</h3><p>Each school year runs Summer → Fall → Winter. Drag a course into another semester to move it.</p></div><div class="legend" aria-label="Course status key"><span class="legend-done"><i class="legend-dot"></i>Completed</span><span class="legend-progress"><i class="legend-dot"></i>In progress</span><span class="legend-planned"><i class="legend-dot"></i>Planned</span><span class="legend-left"><i class="legend-dot"></i>To plan</span></div></div>
+    <div class="map-panel"><div class="map-intro"><div class="map-title-row"><div><h3>Your semesters</h3><p>Each school year runs Summer → Fall → Winter. Drag a course into another semester to move it.</p></div><div class="layout-toggle" role="group" aria-label="Semester layout"><button type="button" data-layout="vertical">Vertical</button><button type="button" data-layout="horizontal">Horizontal</button></div></div><div class="legend" aria-label="Course status key"><span class="legend-done"><i class="legend-dot"></i>Completed</span><span class="legend-progress"><i class="legend-dot"></i>In progress</span><span class="legend-planned"><i class="legend-dot"></i>Planned</span></div></div>
     <div id="yearBoard" class="year-board"></div></div>
-    <section class="unscheduled"><div class="unscheduled-head"><div><h3>Degree checklist</h3><p>Every required course, grouped by degree requirement. Check what is completed, in progress, scheduled, or still to plan.</p></div><span id="unscheduledTotal" class="count-pill">120-credit plan</span></div><div class="checklist-tools"><input id="checklistSearch" type="search" placeholder="Search courses or requirements" aria-label="Search degree checklist"><select id="checklistStatus" aria-label="Filter courses by status"><option value="all">All statuses</option><option value="Completed">Completed</option><option value="In progress">In progress</option><option value="Planned">Scheduled</option><option value="Remaining">To plan</option><option value="Unconfirmed">Check requirement</option></select></div><div id="unscheduledList" class="unscheduled-groups"></div></section>
+    <section class="unscheduled"><div class="unscheduled-head"><div><h3>Degree checklist</h3><p>Every required course, grouped by degree requirement. Check what is completed, in progress, scheduled, or still to plan.</p></div><span id="unscheduledTotal" class="count-pill">120-credit plan</span></div><div class="checklist-tools"><input id="checklistSearch" type="search" placeholder="Search courses or requirements" aria-label="Search degree checklist"><select id="checklistStatus" aria-label="Filter courses by status"><option value="all">All statuses</option><option value="Completed">Completed</option><option value="In progress">In progress</option><option value="Planned">Planned</option><option value="Remaining">Not scheduled</option><option value="Unconfirmed">Check requirement</option></select></div><div id="unscheduledList" class="unscheduled-groups"></div></section>
   </section>
-  <section id="coursesView" class="view">
+  <section id="coursesView" class="view"><div class="map-panel">
     <div class="section-title"><div><h3>Your degree requirements</h3><p>See how many credits you have completed in each part of the degree.</p></div><div class="filters"><input id="courseSearch" placeholder="Find a course or requirement"></div></div>
     <div id="overviewSummary" class="overview-summary"></div><div id="categoryProgress" class="category-progress"></div><div id="allCourses" class="overview-groups"></div>
-  </section>
-  <section id="gpaView" class="view">
+  </div></section>
+  <section id="gpaView" class="view"><div class="map-panel">
     <div class="section-title"><div><h3>GPA calculator</h3><p>Courses marked Completed on your degree map appear here automatically. Add the final grade to calculate your GPA.</p></div></div>
     <div class="gpa-banner"><span>Estimated GPA</span><strong id="gpaValue">—</strong><small id="gpaCredits">0 graded credits</small></div>
     <div id="gpaRows" class="gpa-list"></div>
     <p class="fine-print">Personal estimate only, not an official Concordia GPA. Repeats, exclusions, transfer credits and assessment rules may change the official result. Courses without a final grade are not included.</p>
-  </section>
+  </div></section>
   <footer><span>Independent, student-made planning tool. Not affiliated with, endorsed by, or an official service of Concordia University. Not an official degree audit. Always confirm your requirements with the University. Requirements reference:</span> <a href="https://www.concordia.ca/academics/undergraduate/calendar/current/section-31-faculty-of-arts-and-science/section-31-090-department-of-education/bed-specialization-in-teaching-english-as-a-second-language.html" target="_blank" rel="noopener">Official B.Ed. TESL calendar</a><button id="settingsLink">Profile / backup</button></footer>
 </main>
 
@@ -49,7 +49,7 @@
   <input type="hidden" id="editId">
   <label>Course name or requirement<input id="editCode" required placeholder="e.g. TESL 331"></label>
   <div class="form-grid"><label>Credits<input id="editCredits" type="number" min="0" step=".5" value="3" required></label><label>Category <span class="optional" title="Choose the degree requirement this course counts toward.">ⓘ</span><select id="editCategory"><option>TESL</option><option>EDUC</option><option>English composition</option><option>English literature</option><option>Third language</option><option>Approved elective</option><option>Exam / certification requirement</option><option>Other / confirm</option></select></label></div>
-  <div class="form-grid"><label>Status<select id="editStatus"><option>Remaining</option><option>Completed</option><option>In progress</option><option>Planned</option><option>Unconfirmed</option></select></label><label>Semester<select id="editTerm"><option value="">Not scheduled</option></select></label></div>
+  <div class="form-grid"><label>Status<select id="editStatus"><option value="Completed">Completed</option><option value="In progress">In progress</option><option value="Planned">Planned</option><option value="Remaining">Not scheduled</option><option value="Unconfirmed">Check requirement</option></select></label><label>Semester<select id="editTerm"><option value="">Not scheduled</option></select></label></div>
   <label>Notes <span class="optional">optional</span><textarea id="editNotes" rows="2" placeholder="Anything you want to remember…"></textarea></label>
   <div class="dialog-actions"><button class="primary" value="default">Save course</button><button class="delete-btn" type="button" id="deleteCourse">Delete</button></div>
 </form></dialog>
