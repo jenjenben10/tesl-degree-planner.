@@ -14,7 +14,7 @@ main{max-width:1550px;margin:auto;padding:30px 4.5vw 32px}.hero{display:grid;gri
 .progress-track{height:9px;border-radius:9px;background:#edf0eb;margin:12px 0 10px;overflow:hidden}.progress-track i{display:block;width:0;height:100%;background:#789681;border-radius:9px;transition:width .3s}.progress-foot{font-size:12px;color:var(--muted)}.progress-foot b{color:var(--sage-dark)}
 .quick-stats{display:flex;gap:0;background:#fff;border:1px solid var(--line);border-radius:14px;margin-bottom:25px;box-shadow:var(--shadow)}
 .quick-stats>div{flex:1;padding:14px 18px;display:grid;grid-template-columns:13px auto;column-gap:9px;align-items:center;border-right:1px solid var(--line)}.quick-stats>div:last-child{border:0}.quick-stats strong{font-size:21px}.quick-stats small{grid-column:2;color:var(--muted);font-size:12px}
-.stat-dot,.legend-dot{width:9px;height:9px;border-radius:50%;display:inline-block}.done{background:#7f9b83}.active,.progress{background:#8ca99a}.planned{background:#d2b47d}.left{background:#b9c3bb}
+.stat-dot,.legend-dot{width:9px;height:9px;border-radius:50%;display:inline-block}.stat-dot.done{background:#7f9b83}.stat-dot.active{background:#8ca99a}.stat-dot.planned{background:#d2b47d}.stat-dot.left{background:#b9c3bb}
 .toolbar{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:13px;margin-bottom:19px;gap:10px}
 .view-tabs{display:flex;gap:5px}.view-tab{background:transparent;color:#7b887f;padding:10px 15px;border-radius:9px}.view-tab.active{background:#eaf1eb;color:#506b58}
 .toolbar-right{display:flex;align-items:center;gap:8px}.hint{color:#8f9a91;font-size:12px;margin-right:6px}.soft-btn{font-size:13px;padding:9px 13px}
@@ -284,3 +284,8 @@ footer a{color:#718777;font-size:12px;text-decoration:underline;text-underline-o
 .empty-year{font-size:12px;color:var(--muted);padding:14px 10px;text-align:center;border:1px dashed var(--accent-border);border-radius:18px;margin-bottom:10px}
 .year-remove{background:transparent;color:var(--muted);font-size:12px;margin-top:8px;text-decoration:underline}
 .year-board.layout-h .season-add{margin-top:12px}
+
+.checklist-course .course-chip{cursor:default}.checklist-course .course-chip:hover{transform:none;box-shadow:inherit}
+.overview-row{cursor:default}
+.add-year-wrap.is-empty{flex:1;flex-direction:column;gap:12px;padding-top:6px;align-items:flex-start}
+.empty-map{margin:0;color:var(--muted);font-size:14px}

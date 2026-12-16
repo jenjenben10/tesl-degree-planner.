@@ -48,7 +48,7 @@
   <div class="dialog-head"><div><p class="eyebrow">COURSE DETAILS</p><h3 id="dialogTitle">Add a course</h3></div><button class="close" value="cancel">×</button></div>
   <input type="hidden" id="editId">
   <label>Course name or requirement<input id="editCode" required placeholder="e.g. TESL 331"></label>
-  <div class="form-grid"><label>Credits<input id="editCredits" type="number" min="0" step=".5" value="3" required></label><label>Category <span class="optional" title="Choose the degree requirement this course counts toward.">ⓘ</span><select id="editCategory"><option>TESL</option><option>EDUC</option><option>English composition</option><option>English literature</option><option>Third language</option><option>Approved elective</option><option>Exam / certification requirement</option><option>Other / confirm</option></select></label></div>
+  <div class="form-grid"><label>Credits<input id="editCredits" type="number" min="0" step=".5" value="3" required></label><label>Category <span class="optional" title="Choose the degree requirement this course counts toward.">ⓘ</span><select id="editCategory"><option>English literature</option><option>Third language</option><option>Approved elective</option></select></label></div>
   <div class="form-grid"><label>Status<select id="editStatus"><option value="Completed">Completed</option><option value="In progress">In progress</option><option value="Planned">Planned</option><option value="Remaining">Not scheduled</option><option value="Unconfirmed">Check requirement</option></select></label><label>Semester<select id="editTerm"><option value="">Not scheduled</option></select></label></div>
   <label>Notes <span class="optional">optional</span><textarea id="editNotes" rows="2" placeholder="Anything you want to remember…"></textarea></label>
   <div class="dialog-actions"><button class="primary" value="default">Save course</button><button class="delete-btn" type="button" id="deleteCourse">Delete</button></div>
@@ -62,6 +62,6 @@
   <div class="settings-divider"><span>Appearance</span><small>Make your planner comfortable to use.</small></div>
   <label>Colour theme<select id="colorTheme"><option value="sage">Sage & cream</option><option value="ocean">Soft blue</option><option value="clay">Warm clay</option></select></label>
   <label>Display mode<select id="displayMode"><option value="light">Light mode</option><option value="dark">Dark mode</option></select></label>
-  <div class="dialog-actions"><button class="primary" value="default">Save settings</button><button class="soft-btn" type="button" id="importBtn">Import backup</button><input type="file" id="importFile" accept="application/json" hidden></div><button class="delete-btn reset" type="button" id="resetBtn">Reset sample plan</button></form></dialog>
+  <div class="dialog-actions"><button class="primary" value="default">Save settings</button><button class="soft-btn" type="button" id="importBtn">Import backup</button><input type="file" id="importFile" accept="application/json" hidden></div><button class="delete-btn reset" type="button" id="resetBtn">Reset to the official requirements</button></form></dialog>
 <script src="app.js"></script>
 </body></html>

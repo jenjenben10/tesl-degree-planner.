@@ -40,7 +40,7 @@ const seedCourses=[
 ...Array.from({length:8},(_,i)=>[`Approved elective — choose course ${i+1}`,3,'Approved elective','Remaining','','Replace with a course from the Department-approved list']),
 ['EDUC 200',0,'Exam / certification requirement','Remaining','','Zero-credit English proficiency exam; must be passed before the third internship']
 ];
-function defaultData(){return {profile:{name:'',startYear:''},target:DEGREE_CREDITS,courses:seedCourses.map((c,i)=>({id:i+1,code:c[0],credits:c[1],category:c[2],status:c[3],term:c[4],notes:c[5]})),gpa:[],terms:['Fall 2026','Winter 2027','Summer 2027','Fall 2027','Winter 2028','Summer 2028','Fall 2028','Winter 2029'],nextId:100};}
+function defaultData(){return {profile:{name:'',startYear:''},target:DEGREE_CREDITS,courses:seedCourses.map((c,i)=>({id:i+1,code:c[0],credits:c[1],category:c[2],status:'Remaining',term:'',notes:c[5]})),gpa:[],terms:[],years:[],nextId:100};}
 let data;try{data=JSON.parse(localStorage.getItem(KEY))||defaultData()}catch(e){data=defaultData()}
 if(!data.profile)data.profile={name:'',startYear:''};
 if(data.profile.startYear===undefined)data.profile.startYear='';
@@ -101,7 +101,7 @@ function normalizeAll(backfill){
    data.courses=data.courses.filter(c=>c===keep||c.code!==code);
   }
  });
- data.courses.forEach(c=>{const o=OFFICIAL[c.code];if(o){c.credits=o[0];c.category=o[1]}else if(!isPlaceholder(c)&&['TESL','EDUC','English composition'].includes(c.category))c.category='Approved elective'});
+ data.courses.forEach(c=>{const o=OFFICIAL[c.code];if(o){c.credits=o[0];c.category=o[1]}else if(!isPlaceholder(c)&&!FLEX.some(f=>f[0]===c.category))c.category='Approved elective'});
  fixStatuses();
  reconcilePlaceholders();
  if(backfill)data.courses.filter(c=>c.status==='Completed'&&c.term&&c.credits>0).forEach(c=>{if(!data.gpa.some(g=>g.courseId===c.id))data.gpa.push({id:data.nextId++,courseId:c.id,course:c.code,credits:c.credits,grade:''})});
@@ -118,7 +118,7 @@ function nav(view){document.querySelectorAll('.view').forEach(x=>x.classList.tog
 document.querySelectorAll('.view-tab').forEach(b=>b.onclick=()=>nav(b.dataset.view));
 function render(){renderStats();renderMap();renderCourses();renderGpa();document.getElementById('welcomeTitle').textContent='Plan your TESL degree';
  const nm=(data.profile.name||'').trim(),ttl=nm?`${nm}\u2019s degree planner`:'TESL degree planner';document.getElementById('siteTitle').textContent=ttl;document.title=ttl;
- const who=data.profile.name?`${esc(data.profile.name)} · `:'';
+ const who='';
  const started=data.profile.startYear?`Started ${esc(data.profile.startYear)} · `:'';
  document.getElementById('profileMeta').textContent=who+started+'Drag courses between semesters. Changes save on this device.'}
 function sumCredits(courses){return courses.reduce((n,c)=>n+Math.max(0,Number(c.credits)||0),0)}
@@ -183,7 +183,7 @@ function renderMap(){
     </article>`;
   }).join('')}</div>
   ${canAdd?`<div class="season-add"><span>\uff0b Add semester:</span>${missing.map(n=>`<button class="soft-btn add-year-term" data-add-term="${esc(n)}">${esc(n.split(' ')[0])}</button>`).join('')}</div>`:''}${y!=='Other'&&!terms.length?noun:''}</section>`;
- }).join('')+`<div class="add-year-wrap"><button class="soft-btn add-school-year" id="addYearBtn">\uff0b Add school year</button></div>`;
+ }).join('')+`<div class="add-year-wrap${years.length?'':' is-empty'}">${years.length?'':'<p class="empty-map">Your degree map is empty. Add a school year, then add the semesters you take that year.</p>'}<button class="soft-btn add-school-year" id="addYearBtn">\uff0b Add school year</button></div>`;
  // Show every requirement here, not only unscheduled courses. This makes it a degree checklist.
  const checklistGroups=categoryRequirements.map(req=>({name:req.name,credits:req.credits,description:req.description,items:data.courses.filter(c=>c.category===req.name).sort(courseOrder)}));
  const otherGroups=[...new Set(data.courses.map(c=>c.category||'Other / confirm').filter(cat=>!categoryRequirements.some(r=>r.name===cat)))].map(name=>({name,credits:null,description:name==='Exam / certification requirement'?'Separate zero-credit requirement':'Additional course category',items:data.courses.filter(c=>c.category===name).sort(courseOrder)}));
@@ -202,19 +202,20 @@ function renderMap(){
    const st=req?categoryStats(req):{done:sumCredits(all.filter(c=>c.status==='Completed')),progress:sumCredits(all.filter(c=>c.status==='In progress')),planned:sumCredits(all.filter(c=>c.status==='Planned')),left:sumCredits(all.filter(c=>c.status==='Remaining'||c.status==='Unconfirmed')),extra:0};
    const done=st.done,underway=st.progress,planned=st.planned;const target=group.credits??sumCredits(all);
    const note=(st.extra?` · ${st.extra} extra credits not counted`:'')+(req||isExam({category:group.name})?'':' · not counted in the 120');
-   return `<details class="unscheduled-category checklist-category" data-cat="${esc(group.name)}" ${openCats.has(group.name)?'open':''}><summary class="checklist-summary"><span class="checklist-category-name"><strong>${esc(group.name)}</strong><small>${esc(group.description||'')}</small></span><span class="checklist-summary-progress"><b>${done} / ${target}</b><small>credits completed</small></span><span class="checklist-chevron" aria-hidden="true">⌄</span></summary><div class="checklist-expanded"><div class="checklist-status-line">${underway} in progress · ${planned} planned · ${st.left} remaining${note}</div><div class="course-tray">${group.items.map(c=>`<div class="checklist-course"><div class="checklist-course-main">${courseCard(c)}<span class="checklist-status status-${statusClass(c.status)}">${esc(statusLabel(c.status))}</span></div><small>${OFFICIAL[c.code]?esc(OFFICIAL[c.code][2])+' · ':''}${c.term?esc(c.term):'Not assigned to a semester'} · <button class="checklist-edit" data-checklist-edit="${c.id}">Edit course</button></small></div>`).join('')}</div></div></details>`;
+   return `<details class="unscheduled-category checklist-category" data-cat="${esc(group.name)}" ${openCats.has(group.name)?'open':''}><summary class="checklist-summary"><span class="checklist-category-name"><strong>${esc(group.name)}</strong><small>${esc(group.description||'')}</small></span><span class="checklist-summary-progress"><b>${done} / ${target}</b><small>credits completed</small></span><span class="checklist-chevron" aria-hidden="true">⌄</span></summary><div class="checklist-expanded"><div class="checklist-status-line">${underway} in progress · ${planned} planned · ${st.left} remaining${note}</div><div class="course-tray">${group.items.map(c=>`<div class="checklist-course"><div class="checklist-course-main">${staticChip(c)}<span class="checklist-status status-${statusClass(c.status)}">${esc(statusLabel(c.status))}</span></div><small>${OFFICIAL[c.code]?esc(OFFICIAL[c.code][2])+' · ':''}${c.term?esc(c.term):'Not assigned to a semester'}</small></div>`).join('')}</div></div></details>`;
  }).join('')||'<p class="empty-overview">No matching courses. Try another search or status filter.</p>';
  document.getElementById('unscheduledTotal').textContent='120-credit plan';
  document.querySelectorAll('.checklist-category').forEach(d=>d.addEventListener('toggle',()=>{d.open?openCats.add(d.dataset.cat):openCats.delete(d.dataset.cat)}));
- document.querySelectorAll('[data-checklist-edit]').forEach(b=>b.onclick=()=>editCourse(Number(b.dataset.checklistEdit)));
+ 
  wireDrag();
  document.querySelectorAll('[data-remove-term]').forEach(b=>b.onclick=()=>{let t=b.dataset.removeTerm;if(confirm('Remove '+t+'? Courses will return to Not scheduled yet.')){data.courses.filter(c=>c.term===t).forEach(c=>{c.term='';c.status='Remaining'});data.terms=data.terms.filter(x=>x!==t);save()}});
  document.querySelectorAll('[data-add-term]').forEach(b=>b.onclick=()=>{const t=b.dataset.addTerm;if(!data.terms.includes(t))data.terms.push(t);save()});
- document.getElementById('addYearBtn').onclick=()=>{const ys=data.years.concat(data.terms.map(yearOf)).filter(y=>/^\d{4}$/.test(y)).map(Number);document.getElementById('newYearValue').value=ys.length?Math.min(...ys)-1:new Date().getFullYear()-1;document.getElementById('yearDialog').showModal()};
+ document.getElementById('addYearBtn').onclick=()=>{const ys=data.years.concat(data.terms.map(yearOf)).filter(y=>/^\d{4}$/.test(y)).map(Number);document.getElementById('newYearValue').value=ys.length?Math.min(...ys)-1:new Date().getFullYear();document.getElementById('yearDialog').showModal()};
  document.querySelectorAll('[data-remove-year]').forEach(b=>b.onclick=()=>{data.years=data.years.filter(y=>y!==b.dataset.removeYear);save()});
  document.querySelectorAll('[data-layout]').forEach(b=>b.onclick=()=>{data.profile.mapLayout=b.dataset.layout;save()});
  document.querySelectorAll('[data-add-in-term]').forEach(b=>b.onclick=()=>editCourse(null,b.dataset.addInTerm));
 }
+function staticChip(c){return `<div class="course-chip ${statusClass(c.status)}"><span class="chip-code">${esc(c.code)}</span><span class="chip-credits">${Number(c.credits)} cr.</span></div>`}
 function courseCard(c){return `<div class="course-chip ${statusClass(c.status)}" draggable="true" data-course="${c.id}" title="Drag to move · click to edit"><span class="chip-code">${esc(c.code)}</span><span class="chip-credits">${Number(c.credits)} cr.</span></div>`}
 function wireDrag(){
  document.querySelectorAll('[data-course]').forEach(el=>{el.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',el.dataset.course);e.dataTransfer.effectAllowed='move'});el.onclick=()=>editCourse(Number(el.dataset.course))});
@@ -223,6 +224,7 @@ function wireDrag(){
 }
 function moveCourse(id,term){let c=data.courses.find(x=>x.id===Number(id));if(!c)return;c.term=term;if(term&&c.status!=='Completed'&&c.status!=='In progress')c.status='Planned';if(!term&&c.status==='Planned')c.status='Remaining';if(term&&!data.terms.includes(term))data.terms.push(term);save()}
 const cd=document.getElementById('courseDialog');
+function setCat(v){const s=document.getElementById('editCategory');[...s.options].forEach(o=>{if(o.dataset.tmp)o.remove()});if(![...s.options].some(o=>o.value===v)){const o=new Option(v,v);o.dataset.tmp='1';s.add(o)}s.value=v}
 function syncStatusByTerm(){const t=document.getElementById('editTerm').value,s=document.getElementById('editStatus');[...s.options].forEach(o=>{o.disabled=!t&&MAP_STATUSES.includes(o.value)});if(!t&&MAP_STATUSES.includes(s.value))s.value='Remaining';if(t&&s.value==='Remaining')s.value='Planned'}
 document.getElementById('editTerm').addEventListener('change',syncStatusByTerm);
 function editCourse(id,preselectedTerm=''){
@@ -231,7 +233,7 @@ function editCourse(id,preselectedTerm=''){
  document.getElementById('editId').value=c?.id||'';
  document.getElementById('editCode').value=c?.code||'';
  document.getElementById('editCredits').value=c?.credits??3;
- document.getElementById('editCategory').value=c?.category||'TESL';
+ setCat(c?.category||'Approved elective');
  document.getElementById('editStatus').value=c?.status||(preselectedTerm?'Planned':'Remaining');
  let opts=['',...data.terms];document.getElementById('editTerm').innerHTML=opts.map(t=>`<option value="${esc(t)}">${t?esc(t):'Not scheduled'}</option>`).join('');
  document.getElementById('editTerm').value=c?.term||preselectedTerm||'';
@@ -244,8 +246,8 @@ function editCourse(id,preselectedTerm=''){
 
 document.getElementById('editCode').addEventListener('input',e=>{
  const o=OFFICIAL[cleanCode(e.target.value)],cat=document.getElementById('editCategory');
- if(o){cat.value=o[1];document.getElementById('editCredits').value=o[0]}
- else if(['TESL','EDUC','English composition'].includes(cat.value))cat.value='Approved elective';
+ if(o){setCat(o[1]);document.getElementById('editCredits').value=o[0]}
+ else if(!FLEX.some(f=>f[0]===cat.value))setCat('Approved elective');
 });
 document.getElementById('courseForm').onsubmit=e=>{
  e.preventDefault();
@@ -290,9 +292,9 @@ function renderCourses(){
   if(!items.length)return '';
   const cr=sumCredits(items.filter(c=>!String(c.category||'').startsWith('Exam')));
   return `<section class="overview-group"><div class="overview-group-head"><h4>${label}</h4><span>${items.length} ${items.length===1?'item':'items'} · ${cr} credits</span></div>
-  <div class="overview-items">${items.map(c=>`<button class="overview-row" data-overview-course="${c.id}"><span><strong>${esc(c.code)}</strong><small>${esc(c.category||'Course')}${c.term?' · '+esc(c.term):' · Not scheduled'}</small></span><span class="overview-credit">${Number(c.credits)} cr.</span><span class="overview-edit">Edit</span></button>`).join('')}</div></section>`;
+  <div class="overview-items">${items.map(c=>`<div class="overview-row"><span><strong>${esc(c.code)}</strong><small>${esc(c.category||'Course')}${c.term?' · '+esc(c.term):' · Not scheduled'}</small></span><span class="overview-credit">${Number(c.credits)} cr.</span></div>`).join('')}</div></section>`;
  }).join('')||'<p class="empty-overview">No matching courses. Try another search.</p>';
- document.querySelectorAll('[data-overview-course]').forEach(el=>el.onclick=()=>editCourse(Number(el.dataset.overviewCourse)));
+ 
 }
 document.getElementById('courseSearch').oninput=renderCourses;
 document.getElementById('checklistSearch').oninput=renderMap;
@@ -314,5 +316,5 @@ function exportData(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'app
 document.getElementById('exportBtn').onclick=exportData;
 document.getElementById('importBtn').onclick=()=>document.getElementById('importFile').click();
 document.getElementById('importFile').onchange=e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d.courses||!d.profile)throw Error();data=d;if(!data.profile.startYear)data.profile.startYear='';data.target=DEGREE_CREDITS;data.nextId=Number(data.nextId)||100;if(!Array.isArray(data.terms))data.terms=[];if(!Array.isArray(data.gpa))data.gpa=[];if(!data.profile.colorTheme)data.profile.colorTheme='sage';if(!data.profile.displayMode)data.profile.displayMode='light';normalizeAll(true);save();document.getElementById('profileDialog').close();alert('Backup imported.')}catch(err){alert('That file is not a valid planner backup.')}};r.readAsText(f)};
-document.getElementById('resetBtn').onclick=()=>{if(confirm('Reset this browser to the sample pathway? This removes the saved changes in this browser.')){data=defaultData();save();document.getElementById('profileDialog').close()}};
+document.getElementById('resetBtn').onclick=()=>{if(confirm('Reset this browser to the official requirements with nothing scheduled? This removes your saved plan in this browser.')){data=defaultData();save();document.getElementById('profileDialog').close()}};
 render();
