@@ -54,6 +54,8 @@
   <div class="dialog-actions"><button class="primary" value="default">Save course</button><button class="delete-btn" type="button" id="deleteCourse">Delete</button></div>
 </form></dialog>
 
+<dialog id="yearDialog"><form method="dialog" id="yearForm"><div class="dialog-head"><div><p class="eyebrow">BUILD YOUR TIMELINE</p><h3>Add a school year</h3></div><button class="close" value="cancel">×</button></div><label>Start year<input id="newYearValue" type="number" min="1990" max="2100" required placeholder="e.g. 2019"></label><p class="fine-print">A school year starts in the Summer and ends the following Winter. Entering 2019 creates 2019–2020. You then add the semesters you took.</p><button class="primary full" value="default">Add school year</button></form></dialog>
+
 <dialog id="termDialog"><form method="dialog" id="termForm"><div class="dialog-head"><div><p class="eyebrow">BUILD YOUR TIMELINE</p><h3>Add a semester</h3></div><button class="close" value="cancel">×</button></div><label>Semester name<input id="newTermName" required placeholder="e.g. Summer 2027, Fall 2027 or Winter 2028"></label><button class="primary full" value="default">Add semester</button></form></dialog>
 
 <dialog id="profileDialog"><form method="dialog" id="profileForm"><div class="dialog-head"><div><p class="eyebrow">YOUR SETTINGS</p><h3>Personalize your plan</h3></div><button class="close" value="cancel">×</button></div><label>Name or nickname<input id="studentName" placeholder="e.g. My TESL plan"></label><label>Year started<input id="startYear" type="number" min="2000" max="2100" placeholder="e.g. 2026"></label>

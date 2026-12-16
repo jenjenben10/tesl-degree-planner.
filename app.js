@@ -19,6 +19,7 @@ const OFFICIAL={
 'EDUC 200':[0,'Exam / certification requirement','English Exam for Teacher Certification (zero credits, pass/fail)']
 };
 const OFFICIAL_ORDER=Object.keys(OFFICIAL);
+const openCats=new Set();
 const FLEX=[
  ['English literature',9,['Canadian literature — choose course','English literature — choose course 2','English literature — choose course 3'],'At least 3 credits must be Canadian literature'],
  ['Third language',6,['Third-language course — choose course 1','Third-language course — choose course 2'],'Choose a language other than English or French'],
@@ -84,6 +85,7 @@ function reconcilePlaceholders(){
  });
 }
 function normalizeAll(backfill){
+ if(!Array.isArray(data.years))data.years=[];data.years=[...new Set(data.years.map(String).filter(y=>/^\d{4}$/.test(y)))];
  data.courses.forEach(c=>{c.code=cleanCode(c.code);c.credits=Number(c.credits)||0;if(!c.status)c.status='Remaining'});
  data.courses=data.courses.filter(c=>!(/^TESL 48[67]\/48[67]$/.test(c.code)&&c.status==='Remaining'&&!c.term));
  Object.entries(OFFICIAL).forEach(([code,o])=>{if(!data.courses.some(c=>c.code===code))data.courses.push({id:data.nextId++,code,credits:o[0],category:o[1],status:'Remaining',term:'',notes:''})});
@@ -159,17 +161,17 @@ function renderMap(){
  const board=document.getElementById('yearBoard');
  board.className='year-board '+(layout==='horizontal'?'layout-h':'layout-v');
  document.querySelectorAll('[data-layout]').forEach(b=>{const on=b.dataset.layout===layout;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))});
- let years=[...new Set([...data.terms.map(yearOf),...data.courses.filter(c=>c.term).map(c=>yearOf(c.term))])].sort((a,b)=>a==='Other'?1:b==='Other'?-1:a-b);
- const lastYear=Math.max(new Date().getFullYear()-1,...years.filter(y=>y!=='Other').map(Number));
+ let years=[...new Set([...data.years,...data.terms.map(yearOf),...data.courses.filter(c=>c.term).map(c=>yearOf(c.term))])].sort((a,b)=>a==='Other'?1:b==='Other'?-1:a-b);
  board.innerHTML=years.map(y=>{
   let terms=data.terms.filter(t=>yearOf(t)===y);
   data.courses.filter(c=>c.term&&yearOf(c.term)===y).forEach(c=>{if(!terms.includes(c.term))terms.push(c.term)});
   terms.sort(termSort);
   const yearCredits=sumCredits(data.courses.filter(c=>c.term&&terms.includes(c.term)));
   const missing=y==='Other'?[]:seasonNames(y).filter(n=>!terms.includes(n));
-  const canAdd=missing.length>0&&terms.length<3;
+  const canAdd=missing.length>0;
+  const noun=y==='Other'?'':`<button class="year-remove" data-remove-year="${y}">Remove year</button>`;
   return `<section class="year-column"><div class="year-head"><h4>${esc(yearLabel(y))}</h4><span>${terms.length}${y==='Other'?'':'/3'} ${terms.length===1?'semester':'semesters'} \u00b7 ${yearCredits} cr.</span></div>
-  <div class="year-semesters">${terms.map(t=>{
+  <div class="year-semesters">${terms.length?'':'<div class="empty-year">No semesters yet. Add the ones you take this school year.</div>'}${terms.map(t=>{
     let cs=data.courses.filter(c=>c.term===t),credits=sumCredits(cs);
     return `<article class="semester" data-drop="${esc(t)}">
       <div class="semester-head"><strong>${esc(t)}</strong><small>${credits} credits</small></div>
@@ -177,8 +179,8 @@ function renderMap(){
       <div class="semester-foot"><span>${cs.length} ${cs.length===1?'course':'courses'}</span><button class="add-in-semester" data-add-in-term="${esc(t)}">\uff0b Add course</button><button data-remove-term="${esc(t)}" title="Remove semester">Remove</button></div>
     </article>`;
   }).join('')}</div>
-  ${canAdd?`<button class="soft-btn add-year-term" data-add-term="${esc(missing[0])}">\uff0b Add ${esc(missing[0])}</button>`:''}</section>`;
- }).join('')+`<div class="add-year-wrap"><button class="soft-btn add-school-year" data-new-year="${lastYear+1}">\uff0b Add school year ${lastYear+1}\u2013${lastYear+2}</button></div>`;
+  ${canAdd?`<div class="season-add"><span>\uff0b Add semester:</span>${missing.map(n=>`<button class="soft-btn add-year-term" data-add-term="${esc(n)}">${esc(n.split(' ')[0])}</button>`).join('')}</div>`:''}${y!=='Other'&&!terms.length?noun:''}</section>`;
+ }).join('')+`<div class="add-year-wrap"><button class="soft-btn add-school-year" id="addYearBtn">\uff0b Add school year</button></div>`;
  // Show every requirement here, not only unscheduled courses. This makes it a degree checklist.
  const checklistGroups=categoryRequirements.map(req=>({name:req.name,credits:req.credits,description:req.description,items:data.courses.filter(c=>c.category===req.name).sort(courseOrder)}));
  const otherGroups=[...new Set(data.courses.map(c=>c.category||'Other / confirm').filter(cat=>!categoryRequirements.some(r=>r.name===cat)))].map(name=>({name,credits:null,description:name==='Exam / certification requirement'?'Separate zero-credit requirement':'Additional course category',items:data.courses.filter(c=>c.category===name).sort(courseOrder)}));
@@ -197,14 +199,16 @@ function renderMap(){
    const st=req?categoryStats(req):{done:sumCredits(all.filter(c=>c.status==='Completed')),progress:sumCredits(all.filter(c=>c.status==='In progress')),planned:sumCredits(all.filter(c=>c.status==='Planned')),left:sumCredits(all.filter(c=>c.status==='Remaining'||c.status==='Unconfirmed')),extra:0};
    const done=st.done,underway=st.progress,planned=st.planned;const target=group.credits??sumCredits(all);
    const note=(st.extra?` · ${st.extra} extra credits not counted`:'')+(req||isExam({category:group.name})?'':' · not counted in the 120');
-   return `<details class="unscheduled-category checklist-category"><summary class="checklist-summary"><span class="checklist-category-name"><strong>${esc(group.name)}</strong><small>${esc(group.description||'')}</small></span><span class="checklist-summary-progress"><b>${done} / ${target}</b><small>credits completed</small></span><span class="checklist-chevron" aria-hidden="true">⌄</span></summary><div class="checklist-expanded"><div class="checklist-status-line">${underway} in progress · ${planned} planned · ${st.left} remaining${note}</div><div class="course-tray">${group.items.map(c=>`<div class="checklist-course"><div class="checklist-course-main">${courseCard(c)}<span class="checklist-status status-${statusClass(c.status)}">${esc(statusLabel(c.status))}</span></div><small>${OFFICIAL[c.code]?esc(OFFICIAL[c.code][2])+' · ':''}${c.term?esc(c.term):'Not assigned to a semester'} · <button class="checklist-edit" data-checklist-edit="${c.id}">Edit course</button></small></div>`).join('')}</div></div></details>`;
+   return `<details class="unscheduled-category checklist-category" data-cat="${esc(group.name)}" ${openCats.has(group.name)?'open':''}><summary class="checklist-summary"><span class="checklist-category-name"><strong>${esc(group.name)}</strong><small>${esc(group.description||'')}</small></span><span class="checklist-summary-progress"><b>${done} / ${target}</b><small>credits completed</small></span><span class="checklist-chevron" aria-hidden="true">⌄</span></summary><div class="checklist-expanded"><div class="checklist-status-line">${underway} in progress · ${planned} planned · ${st.left} remaining${note}</div><div class="course-tray">${group.items.map(c=>`<div class="checklist-course"><div class="checklist-course-main">${courseCard(c)}<span class="checklist-status status-${statusClass(c.status)}">${esc(statusLabel(c.status))}</span></div><small>${OFFICIAL[c.code]?esc(OFFICIAL[c.code][2])+' · ':''}${c.term?esc(c.term):'Not assigned to a semester'} · <button class="checklist-edit" data-checklist-edit="${c.id}">Edit course</button></small></div>`).join('')}</div></div></details>`;
  }).join('')||'<p class="empty-overview">No matching courses. Try another search or status filter.</p>';
  document.getElementById('unscheduledTotal').textContent='120-credit plan';
+ document.querySelectorAll('.checklist-category').forEach(d=>d.addEventListener('toggle',()=>{d.open?openCats.add(d.dataset.cat):openCats.delete(d.dataset.cat)}));
  document.querySelectorAll('[data-checklist-edit]').forEach(b=>b.onclick=()=>editCourse(Number(b.dataset.checklistEdit)));
  wireDrag();
  document.querySelectorAll('[data-remove-term]').forEach(b=>b.onclick=()=>{let t=b.dataset.removeTerm;if(confirm('Remove '+t+'? Courses will return to Not scheduled yet.')){data.courses.filter(c=>c.term===t).forEach(c=>{c.term='';if(c.status==='Planned')c.status='Remaining'});data.terms=data.terms.filter(x=>x!==t);save()}});
  document.querySelectorAll('[data-add-term]').forEach(b=>b.onclick=()=>{const t=b.dataset.addTerm;if(!data.terms.includes(t))data.terms.push(t);save()});
- document.querySelectorAll('[data-new-year]').forEach(b=>b.onclick=()=>{seasonNames(+b.dataset.newYear).forEach(t=>{if(!data.terms.includes(t))data.terms.push(t)});save()});
+ document.getElementById('addYearBtn').onclick=()=>{const ys=data.years.concat(data.terms.map(yearOf)).filter(y=>/^\d{4}$/.test(y)).map(Number);document.getElementById('newYearValue').value=ys.length?Math.min(...ys)-1:new Date().getFullYear()-1;document.getElementById('yearDialog').showModal()};
+ document.querySelectorAll('[data-remove-year]').forEach(b=>b.onclick=()=>{data.years=data.years.filter(y=>y!==b.dataset.removeYear);save()});
  document.querySelectorAll('[data-layout]').forEach(b=>b.onclick=()=>{data.profile.mapLayout=b.dataset.layout;save()});
  document.querySelectorAll('[data-add-in-term]').forEach(b=>b.onclick=()=>editCourse(null,b.dataset.addInTerm));
 }
@@ -255,6 +259,11 @@ document.getElementById('courseForm').onsubmit=e=>{
  cd.close();save();
 };
 document.getElementById('deleteCourse').onclick=()=>{let id=Number(document.getElementById('editId').value);const c=data.courses.find(x=>x.id===id);if(c&&isProtected(c)){c.term='';if(c.status==='Planned')c.status='Remaining'}else{data.courses=data.courses.filter(c=>c.id!==id);data.gpa=data.gpa.filter(g=>g.courseId!==id)}cd.close();save()};
+document.getElementById('yearForm').onsubmit=e=>{e.preventDefault();const y=String(Math.round(Number(document.getElementById('newYearValue').value)));
+ if(!/^(19|20)\d{2}$/.test(y)){alert('Please enter a four-digit start year, for example 2019.');return}
+ const exists=data.years.includes(y)||data.terms.some(t=>yearOf(t)===y);
+ if(exists){alert('The school year '+y+'\u2013'+(+y+1)+' is already on your map.');return}
+ data.years.push(y);document.getElementById('yearDialog').close();save()};
 document.getElementById('termForm').onsubmit=e=>{e.preventDefault();let t=document.getElementById('newTermName').value.trim();const inf=termInfo(t);const sameYear=inf?data.terms.filter(x=>yearOf(x)===String(inf.start)).length:0;if(inf&&sameYear>=3){alert('Each school year can only have 3 semesters: Summer, Fall and Winter.');return}if(t&&!data.terms.includes(t))data.terms.push(t);document.getElementById('termDialog').close();save()};
 
 const groupsOrder=['TESL core','Education','English composition','English literature','Third language','Approved elective','Other','Exam requirement'];

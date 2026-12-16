@@ -278,3 +278,9 @@ footer a{color:#718777;font-size:12px;text-decoration:underline;text-underline-o
 .year-board.layout-h .add-year-wrap{flex:none;padding-top:0}
 @media(max-width:900px){.year-board.layout-h .year-semesters{grid-template-columns:1fr}}
 @media(max-width:760px){:root[data-theme] .map-panel,#mapView .map-panel{border-radius:24px!important;padding:18px 12px 8px!important}}
+
+.season-add{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;padding:0 4px;font-size:12px;color:color-mix(in srgb,var(--muted) 55%,var(--ink))}
+.season-add .soft-btn,.map-panel .season-add .add-year-term{width:auto;border-radius:999px;padding:7px 14px;font-size:12px}
+.empty-year{font-size:12px;color:var(--muted);padding:14px 10px;text-align:center;border:1px dashed var(--accent-border);border-radius:18px;margin-bottom:10px}
+.year-remove{background:transparent;color:var(--muted);font-size:12px;margin-top:8px;text-decoration:underline}
+.year-board.layout-h .season-add{margin-top:12px}
