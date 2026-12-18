@@ -47,9 +47,11 @@
 <dialog id="courseDialog"><form method="dialog" id="courseForm">
   <div class="dialog-head"><div><p class="eyebrow">COURSE DETAILS</p><h3 id="dialogTitle">Add a course</h3></div><button class="close" value="cancel">×</button></div>
   <input type="hidden" id="editId">
-  <label>Course name or requirement<input id="editCode" required placeholder="e.g. TESL 331"></label>
-  <div class="form-grid"><label>Credits<input id="editCredits" type="number" min="0" step=".5" value="3" required></label><label>Category <span class="optional" title="Choose the degree requirement this course counts toward.">ⓘ</span><select id="editCategory"><option>English literature</option><option>Third language</option><option>Approved elective</option></select></label></div>
-  <div class="form-grid"><label>Status<select id="editStatus"><option value="Completed">Completed</option><option value="In progress">In progress</option><option value="Planned">Planned</option><option value="Remaining">Not scheduled</option><option value="Unconfirmed">Check requirement</option></select></label><label>Semester<select id="editTerm"><option value="">Not scheduled</option></select></label></div>
+  <label>Course<select id="editPick" required></select></label>
+  <p class="pick-hint" id="pickHint"></p>
+  <label id="customWrap" style="display:none">Course code and name<input id="editCode" placeholder="e.g. THEO 204"></label>
+  <div class="form-grid"><label>Credits<input id="editCredits" type="number" min="0" step=".5" value="3"></label><label>Semester<select id="editTerm"><option value="">Not scheduled</option></select></label></div>
+  <label>Status<select id="editStatus"><option value="Completed">Completed</option><option value="In progress">In progress</option><option value="Planned">Planned</option><option value="Remaining">Not scheduled</option><option value="Unconfirmed">Check requirement</option></select></label>
   <label>Notes <span class="optional">optional</span><textarea id="editNotes" rows="2" placeholder="Anything you want to remember…"></textarea></label>
   <div class="dialog-actions"><button class="primary" value="default">Save course</button><button class="delete-btn" type="button" id="deleteCourse">Delete</button></div>
 </form></dialog>

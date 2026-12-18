@@ -289,3 +289,9 @@ footer a{color:#718777;font-size:12px;text-decoration:underline;text-underline-o
 .overview-row{cursor:default}
 .add-year-wrap.is-empty{flex:1;flex-direction:column;gap:12px;padding-top:6px;align-items:flex-start}
 .empty-map{margin:0;color:var(--muted);font-size:14px}
+
+.pick-hint{margin:-4px 2px 8px;font-size:12px;color:var(--muted);min-height:0}
+.pick-hint:empty{display:none}
+.checklist-group-title{margin:20px 4px 8px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--accent-text)}
+.checklist-group-title:first-child{margin-top:4px}
+.chart-note{display:block;margin:4px 2px 0;font-size:11px;color:var(--muted);line-height:1.35}

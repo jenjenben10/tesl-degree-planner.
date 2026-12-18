@@ -8,23 +8,31 @@ const categoryRequirements=[
  {name:'TESL',credits:60,description:'Required TESL courses'},
  {name:'EDUC',credits:15,description:'Required Education courses'},
  {name:'English composition',credits:6,description:'ENGL 212 and ENGL 213'},
- {name:'English literature',credits:9,description:'Includes at least 3 credits in Canadian literature'},
- {name:'Third language',credits:6,description:'A language other than English or French'},
- {name:'Approved elective',credits:24,description:'Courses selected from the Department-approved list'}
+ {name:'English literature',credits:9,description:'Any approved ENGL literature course, including 3 credits of Canadian literature. No composition or creative writing. ENGL 270 is not accepted.'},
+ {name:'Third language',credits:6,description:'A third language other than French, English or your first language'},
+ {name:'EDUC / ADED / PSYC elective',credits:6,description:'Two 3-credit EDUC, ADED or PSYC electives'},
+ {name:'TESL / LING / French elective',credits:6,description:'Two 3-credit TESL, LING or French electives. French electives are restricted to students wishing to improve their French fluency and accuracy.'},
+ {name:'Other elective',credits:12,description:'Any undergraduate credit course except ENGL 270'}
 ];
+const GROUP_A=['TESL','EDUC','English composition','Exam / certification requirement'];
 const OFFICIAL={
-'TESL 221':[3,'TESL','Teaching and Learning English Pronunciation'],'TESL 231':[3,'TESL','English Grammar for Teachers'],'TESL 326':[6,'TESL','Introduction to ESL Pedagogy'],'TESL 330':[3,'TESL','Computers in Language Learning'],'TESL 331':[3,'TESL','Teaching English Grammar'],'TESL 341':[3,'TESL','Second Language Acquisition'],'TESL 351':[3,'TESL','Teaching English Vocabulary'],'TESL 415':[3,'TESL','Assessment in Second Language Teaching'],'TESL 426':[6,'TESL','Teaching Elementary ESL'],'TESL 427':[3,'TESL','Teaching Secondary ESL'],'TESL 466':[3,'TESL','Elementary ESL Internship I'],'TESL 467':[3,'TESL','Secondary ESL Internship I'],'TESL 471':[3,'TESL','Teaching Secondary Advanced ESL'],'TESL 486':[6,'TESL','Elementary ESL Internship II'],'TESL 487':[6,'TESL','Secondary ESL Internship II'],'TESL 488':[3,'TESL','Internship Seminar'],
-'EDUC 210':[6,'EDUC','Psychology of Education'],'EDUC 445':[3,'EDUC','Education in Quebec'],'EDUC 450':[3,'EDUC','The Inclusive Classroom: Educating Exceptional Children'],'EDUC 454':[3,'EDUC','Diversity in the Classroom'],
-'ENGL 212':[3,'English composition','English Composition — Stage I'],'ENGL 213':[3,'English composition','English Composition — Stage II'],
-'EDUC 200':[0,'Exam / certification requirement','English Exam for Teacher Certification (zero credits, pass/fail)']
+'TESL 221':[3,'TESL','Teaching and Learning English Pronunciation','To be taken in year one.'],'TESL 231':[3,'TESL','English Grammar for Teachers','To be taken in year one.'],'TESL 326':[6,'TESL','Introduction to ESL Pedagogy','To be taken in year one.'],'TESL 330':[3,'TESL','Computers in Language Learning','Take in the same year as TESL 426. Intensive (6-week).'],'TESL 331':[3,'TESL','Teaching English Grammar','Prerequisite: C+ in TESL 231.'],'TESL 341':[3,'TESL','Second Language Acquisition','Offered in summer and winter.'],'TESL 351':[3,'TESL','Teaching English Vocabulary','Offered only in winter. Take after TESL 466.'],'TESL 415':[3,'TESL','Assessment in Second Language Teaching','Prereq: TESL 426. Intensive (6-week) in fall, regular in winter.'],'TESL 426':[6,'TESL','Teaching Elementary ESL','Prereq: TESL 231, 221 and 326. Intensive (6-week) plus lab.'],'TESL 427':[3,'TESL','Teaching Secondary ESL','Prereq: TESL 426 and TESL 466. Intensive (6-week), fall and winter.'],'TESL 466':[3,'TESL','Elementary ESL Internship I','Prereq: TESL 426 or concurrently. No more than 12 credits in the same term.'],'TESL 467':[3,'TESL','Secondary ESL Internship I','Prereq: TESL 427. No more than 12 credits in the same term.'],'TESL 471':[3,'TESL','Teaching Secondary Advanced ESL','Prereq: TESL 427 and TESL 467. Take in your last year.'],'TESL 486':[6,'TESL','Elementary ESL Internship II','3-course package with TESL 487 and 488. Winter only. Prereq: all compulsory courses (up to 9 credits of electives may be missing, 6 of them ENGL lit). No other courses at the same time.'],'TESL 487':[6,'TESL','Secondary ESL Internship II','3-course package with TESL 486 and 488. Winter only. No other courses at the same time.'],'TESL 488':[3,'TESL','Internship Seminar','3-course package with TESL 486 and 487. Winter only. No other courses at the same time.'],
+'EDUC 210':[6,'EDUC','Psychology of Education','To be taken in year one.'],'EDUC 445':[3,'EDUC','Education in Quebec','Prereq: 30 credits in program and EDUC 210 (take third).'],'EDUC 450':[3,'EDUC','The Inclusive Classroom: Educating Exceptional Children','Prereq: 30 credits in program and EDUC 210 (take second).'],'EDUC 454':[3,'EDUC','Diversity in the Classroom','Prereq: 30 credits in program and EDUC 210 (take first).'],
+'ENGL 212':[3,'English composition','English Composition — Stage I','To be taken in year one.'],'ENGL 213':[3,'English composition','English Composition — Stage II','Take before TESL 486/487/488 (C+ or higher).'],
+'EDUC 200':[0,'Exam / certification requirement','English Exam for Teacher Certification (zero credits, pass/fail)','Must be attempted in your first year and passed before TESL 486/487.']
 };
 const OFFICIAL_ORDER=Object.keys(OFFICIAL);
 const openCats=new Set();
+const CND_SLOT='Canadian literature — choose course';
 const FLEX=[
- ['English literature',9,['Canadian literature — choose course','English literature — choose course 2','English literature — choose course 3'],'At least 3 credits must be Canadian literature'],
- ['Third language',6,['Third-language course — choose course 1','Third-language course — choose course 2'],'Choose a language other than English or French'],
- ['Approved elective',24,Array.from({length:8},(_,i)=>`Approved elective — choose course ${i+1}`),'Choose from the Department-approved list']
+ ['English literature',9,[CND_SLOT,'English literature — choose course 2','English literature — choose course 3'],'Any approved ENGL literature course (one of the three must be Canadian literature)'],
+ ['Third language',6,['Third-language course — choose course 1','Third-language course — choose course 2'],'A third language other than French, English or your first language'],
+ ['EDUC / ADED / PSYC elective',6,['EDUC / ADED / PSYC elective — choose course 1','EDUC / ADED / PSYC elective — choose course 2'],'Any EDUC, ADED or PSYC course'],
+ ['TESL / LING / French elective',6,['TESL / LING / French elective — choose course 1','TESL / LING / French elective — choose course 2'],'Any TESL, LING or French course'],
+ ['Other elective',12,Array.from({length:4},(_,i)=>`Other elective — choose course ${i+1}`),'Any undergraduate credit course except ENGL 270']
 ];
+const FREE_KINDS=[['@lit','English literature','English literature course'],['@cnd','Canadian literature','Canadian literature course'],['@lang','Third language','Third-language course'],['@elec','Elective','Elective course']];
+const KIND_HINT={'@lit':'Any approved ENGL literature course. No composition or creative writing. ENGL 270 is not accepted.','@cnd':'Any Canadian literature course. This is the 3 credits of Canadian literature your degree requires. ENGL 270 is not accepted.','@lang':'A third language other than French, English or your first language (for example SPAN 201).','@elec':'Counts automatically toward EDUC/ADED/PSYC, TESL/LING/French, or other electives, based on the course code. ENGL 270 is not accepted.'};
 const STATUS_RANK={'Completed':4,'In progress':3,'Planned':2,'Unconfirmed':1,'Remaining':0};
 const isPlaceholder=c=>/— choose course/.test(String(c.code));
 const pureHolder=c=>isPlaceholder(c)&&c.status==='Remaining'&&!c.term;
@@ -40,7 +48,7 @@ const seedCourses=[
 ...Array.from({length:8},(_,i)=>[`Approved elective — choose course ${i+1}`,3,'Approved elective','Remaining','','Replace with a course from the Department-approved list']),
 ['EDUC 200',0,'Exam / certification requirement','Remaining','','Zero-credit English proficiency exam; must be passed before the third internship']
 ];
-function defaultData(){return {profile:{name:'',startYear:''},target:DEGREE_CREDITS,courses:seedCourses.map((c,i)=>({id:i+1,code:c[0],credits:c[1],category:c[2],status:'Remaining',term:'',notes:c[5]})),gpa:[],terms:[],years:[],nextId:100};}
+function defaultData(){return {profile:{name:'',startYear:''},target:DEGREE_CREDITS,courses:seedCourses.filter(c=>OFFICIAL[c[0]]).map((c,i)=>({id:i+1,code:c[0],credits:c[1],category:c[2],status:'Remaining',term:'',notes:c[5]})),gpa:[],terms:[],years:[],nextId:100};}
 let data;try{data=JSON.parse(localStorage.getItem(KEY))||defaultData()}catch(e){data=defaultData()}
 if(!data.profile)data.profile={name:'',startYear:''};
 if(data.profile.startYear===undefined)data.profile.startYear='';
@@ -73,22 +81,42 @@ const MAP_STATUSES=['Completed','In progress','Planned'];
 function fixStatuses(){data.courses.forEach(c=>{if(c.term&&c.status==='Remaining')c.status='Planned';if(!c.term&&MAP_STATUSES.includes(c.status))c.status='Remaining'})}
 const sumCreditsList=l=>l.reduce((n,c)=>n+Math.max(0,Number(c.credits)||0),0);
 function reconcilePlaceholders(){
- FLEX.forEach(([cat,target,names,note])=>{
-  const inCat=data.courses.filter(c=>c.category===cat);
-  const need=Math.max(0,target-sumCreditsList(inCat.filter(c=>!pureHolder(c))));
+ FLEX.forEach(([cat,target,allNames,note])=>{
+  const hasCan=cat==='English literature'&&data.courses.some(c=>c.category===cat&&c.canadian&&!pureHolder(c));
+  const names=hasCan?allNames.filter(n=>n!==CND_SLOT):allNames;
+  if(hasCan)data.courses=data.courses.filter(c=>!(c.code===CND_SLOT&&pureHolder(c)));
+  const cur=data.courses.filter(c=>c.category===cat);
+  const need=Math.max(0,target-sumCreditsList(cur.filter(c=>!pureHolder(c))));
   let acc=0;const keep=[];
-  inCat.filter(pureHolder).sort((x,y)=>x.id-y.id).forEach(h=>{if(acc<need){keep.push(h);acc+=Number(h.credits)||0}});
+  cur.filter(pureHolder).sort((x,y)=>((y.code===CND_SLOT)-(x.code===CND_SLOT))||x.id-y.id).forEach(h=>{if(acc<need){keep.push(h);acc+=Number(h.credits)||0}});
   data.courses=data.courses.filter(c=>!(pureHolder(c)&&c.category===cat&&!keep.includes(c)));
   if(acc>need&&keep.length){const l=keep[keep.length-1];l.credits=Math.max(0,(Number(l.credits)||0)-(acc-need));acc=need}
   const used=new Set(data.courses.map(c=>c.code));let n=names.length;
   while(acc<need){let nm=names.find(x=>!used.has(x));if(!nm){n++;nm=`${cat} — choose course ${n}`}
-   const add=Math.min(3,need-acc);data.courses.push({id:data.nextId++,code:nm,credits:add,category:cat,status:'Remaining',term:'',notes:note});used.add(nm);acc+=add}
+   const add=Math.min(3,need-acc);data.courses.push({id:data.nextId++,code:nm,credits:add,category:cat,status:'Remaining',term:'',notes:nm===CND_SLOT?'Canadian literature course (3 credits required)':note});used.add(nm);acc+=add}
+ });
+}
+function assignFree(){
+ const free=data.courses.filter(c=>!OFFICIAL[c.code]&&!isPlaceholder(c));
+ free.forEach(c=>{
+  if(!c.kind)c.kind=c.category==='English literature'?(c.canadian?'Canadian literature':'English literature'):c.category==='Third language'?'Third language':'Elective';
+  c.canadian=c.kind==='Canadian literature';
+  if(c.kind==='English literature'||c.kind==='Canadian literature')c.category='English literature';
+  else if(c.kind==='Third language')c.category='Third language';
+ });
+ const caps={'EDUC / ADED / PSYC elective':6,'TESL / LING / French elective':6},used={};
+ const pref=c=>{const p=String(c.code).toUpperCase();if(/^(EDUC|ADED|PSYC)\b/.test(p))return 'EDUC / ADED / PSYC elective';if(/^(TESL|LING|FREN|FRAN)\b/.test(p))return 'TESL / LING / French elective';return 'Other elective'};
+ free.filter(c=>c.kind==='Elective').sort((x,y)=>(STATUS_RANK[y.status]||0)-(STATUS_RANK[x.status]||0)||x.id-y.id).forEach(c=>{
+  const p=pref(c),cr=Math.max(0,Number(c.credits)||0);
+  if(caps[p]&&(used[p]||0)+cr<=caps[p]){c.category=p;used[p]=(used[p]||0)+cr}else c.category='Other elective';
  });
 }
 function normalizeAll(backfill){
  if(!Array.isArray(data.years))data.years=[];data.years=[...new Set(data.years.map(String).filter(y=>/^\d{4}$/.test(y)))];
  data.courses.forEach(c=>{c.code=cleanCode(c.code);c.credits=Number(c.credits)||0;if(!c.status)c.status='Remaining'});
  data.courses=data.courses.filter(c=>!(/^TESL 48[67]\/48[67]$/.test(c.code)&&c.status==='Remaining'&&!c.term));
+ data.courses=data.courses.filter(c=>!(c.category==='Approved elective'&&isPlaceholder(c)&&pureHolder(c)));
+ data.courses.forEach(c=>{if(c.category==='Approved elective'&&isPlaceholder(c))c.code='Elective course'});
  Object.entries(OFFICIAL).forEach(([code,o])=>{if(!data.courses.some(c=>c.code===code))data.courses.push({id:data.nextId++,code,credits:o[0],category:o[1],status:'Remaining',term:'',notes:''})});
  OFFICIAL_ORDER.forEach(code=>{
   const list=data.courses.filter(c=>c.code===code);
@@ -101,7 +129,8 @@ function normalizeAll(backfill){
    data.courses=data.courses.filter(c=>c===keep||c.code!==code);
   }
  });
- data.courses.forEach(c=>{const o=OFFICIAL[c.code];if(o){c.credits=o[0];c.category=o[1]}else if(!isPlaceholder(c)&&!FLEX.some(f=>f[0]===c.category))c.category='Approved elective'});
+ data.courses.forEach(c=>{const o=OFFICIAL[c.code];if(o){c.credits=o[0];c.category=o[1];delete c.kind;delete c.canadian}});
+ assignFree();
  fixStatuses();
  reconcilePlaceholders();
  if(backfill)data.courses.filter(c=>c.status==='Completed'&&c.term&&c.credits>0).forEach(c=>{if(!data.gpa.some(g=>g.courseId===c.id))data.gpa.push({id:data.nextId++,courseId:c.id,course:c.code,credits:c.credits,grade:''})});
@@ -187,7 +216,8 @@ function renderMap(){
  // Show every requirement here, not only unscheduled courses. This makes it a degree checklist.
  const checklistGroups=categoryRequirements.map(req=>({name:req.name,credits:req.credits,description:req.description,items:data.courses.filter(c=>c.category===req.name).sort(courseOrder)}));
  const otherGroups=[...new Set(data.courses.map(c=>c.category||'Other / confirm').filter(cat=>!categoryRequirements.some(r=>r.name===cat)))].map(name=>({name,credits:null,description:name==='Exam / certification requirement'?'Separate zero-credit requirement':'Additional course category',items:data.courses.filter(c=>c.category===name).sort(courseOrder)}));
- const allGroups=[...checklistGroups,...otherGroups];
+ const allGroups=[...checklistGroups.filter(g=>GROUP_A.includes(g.name)),...otherGroups,...checklistGroups.filter(g=>!GROUP_A.includes(g.name))];
+ let lastGrp='';const groupTitle=n=>{const g=GROUP_A.includes(n)?'A':'B';if(g===lastGrp)return '';lastGrp=g;return g==='A'?'<div class="checklist-group-title">Group A \u00b7 Compulsory courses \u00b7 81 credits</div>':'<div class="checklist-group-title">Group B \u00b7 Mandatory electives and other electives \u00b7 39 credits</div>'};
  const statusLabel=s=>({'Completed':'Completed','In progress':'In progress','Planned':'Planned','Remaining':'Not scheduled','Unconfirmed':'Check requirement'}[s]||s||'Not scheduled');
  const cm=creditModel();const countCompleted=cm.done;
  const countInProgress=cm.progress;
@@ -201,8 +231,8 @@ function renderMap(){
    const req=categoryRequirements.find(r=>r.name===group.name);const all=data.courses.filter(c=>c.category===group.name);
    const st=req?categoryStats(req):{done:sumCredits(all.filter(c=>c.status==='Completed')),progress:sumCredits(all.filter(c=>c.status==='In progress')),planned:sumCredits(all.filter(c=>c.status==='Planned')),left:sumCredits(all.filter(c=>c.status==='Remaining'||c.status==='Unconfirmed')),extra:0};
    const done=st.done,underway=st.progress,planned=st.planned;const target=group.credits??sumCredits(all);
-   const note=(st.extra?` · ${st.extra} extra credits not counted`:'')+(req||isExam({category:group.name})?'':' · not counted in the 120');
-   return `<details class="unscheduled-category checklist-category" data-cat="${esc(group.name)}" ${openCats.has(group.name)?'open':''}><summary class="checklist-summary"><span class="checklist-category-name"><strong>${esc(group.name)}</strong><small>${esc(group.description||'')}</small></span><span class="checklist-summary-progress"><b>${done} / ${target}</b><small>credits completed</small></span><span class="checklist-chevron" aria-hidden="true">⌄</span></summary><div class="checklist-expanded"><div class="checklist-status-line">${underway} in progress · ${planned} planned · ${st.left} remaining${note}</div><div class="course-tray">${group.items.map(c=>`<div class="checklist-course"><div class="checklist-course-main">${staticChip(c)}<span class="checklist-status status-${statusClass(c.status)}">${esc(statusLabel(c.status))}</span></div><small>${OFFICIAL[c.code]?esc(OFFICIAL[c.code][2])+' · ':''}${c.term?esc(c.term):'Not assigned to a semester'}</small></div>`).join('')}</div></div></details>`;
+   const note=(st.extra?` · ${st.extra} extra credits not counted`:'')+(req||isExam({category:group.name})?'':' · not counted in the 120')+(group.name==='English literature'&&!all.some(c=>c.canadian&&!pureHolder(c))?' · still needs 3 credits of Canadian literature':'');
+   return `${groupTitle(group.name)}<details class="unscheduled-category checklist-category" data-cat="${esc(group.name)}" ${openCats.has(group.name)?'open':''}><summary class="checklist-summary"><span class="checklist-category-name"><strong>${esc(group.name)}</strong><small>${esc(group.description||'')}</small></span><span class="checklist-summary-progress"><b>${done} / ${target}</b><small>credits completed</small></span><span class="checklist-chevron" aria-hidden="true">⌄</span></summary><div class="checklist-expanded"><div class="checklist-status-line">${underway} in progress · ${planned} planned · ${st.left} remaining${note}</div><div class="course-tray">${group.items.map(c=>`<div class="checklist-course"><div class="checklist-course-main">${staticChip(c)}<span class="checklist-status status-${statusClass(c.status)}">${esc(statusLabel(c.status))}</span></div><small>${OFFICIAL[c.code]?esc(OFFICIAL[c.code][2])+' · ':''}${c.term?esc(c.term):'Not assigned to a semester'}</small>${(OFFICIAL[c.code]&&OFFICIAL[c.code][3])||(isPlaceholder(c)&&c.notes)?`<small class="chart-note">${esc(OFFICIAL[c.code]?OFFICIAL[c.code][3]:c.notes)}</small>`:''}</div>`).join('')}</div></div></details>`;
  }).join('')||'<p class="empty-overview">No matching courses. Try another search or status filter.</p>';
  document.getElementById('unscheduledTotal').textContent='120-credit plan';
  document.querySelectorAll('.checklist-category').forEach(d=>d.addEventListener('toggle',()=>{d.open?openCats.add(d.dataset.cat):openCats.delete(d.dataset.cat)}));
@@ -224,38 +254,63 @@ function wireDrag(){
 }
 function moveCourse(id,term){let c=data.courses.find(x=>x.id===Number(id));if(!c)return;c.term=term;if(term&&c.status!=='Completed'&&c.status!=='In progress')c.status='Planned';if(!term&&c.status==='Planned')c.status='Remaining';if(term&&!data.terms.includes(term))data.terms.push(term);save()}
 const cd=document.getElementById('courseDialog');
-function setCat(v){const s=document.getElementById('editCategory');[...s.options].forEach(o=>{if(o.dataset.tmp)o.remove()});if(![...s.options].some(o=>o.value===v)){const o=new Option(v,v);o.dataset.tmp='1';s.add(o)}s.value=v}
+function freeKey(kind){return (FREE_KINDS.find(k=>k[1]===kind)||FREE_KINDS[3])[0]}
+function buildPick(c){
+ const groups=[['TESL','TESL courses'],['EDUC','EDUC courses'],['English composition','English composition'],['Exam / certification requirement','Exam requirement']];
+ let html='<option value="">Choose a course\u2026</option>';
+ groups.forEach(([cat,label])=>{
+  const opts=OFFICIAL_ORDER.filter(code=>OFFICIAL[code][1]===cat).filter(code=>{const x=data.courses.find(k=>k.code===code);return !x||!x.term||(c&&c.code===code)});
+  if(opts.length)html+=`<optgroup label="${label}">`+opts.map(code=>`<option value="${code}">${code} \u00b7 ${esc(OFFICIAL[code][2])} (${OFFICIAL[code][0]} cr.)</option>`).join('')+'</optgroup>';
+ });
+ html+='<optgroup label="You choose the course">'+FREE_KINDS.map(k=>`<option value="${k[0]}">${k[2]}</option>`).join('')+'</optgroup>';
+ document.getElementById('editPick').innerHTML=html;
+}
+function onPick(keep){
+ const v=document.getElementById('editPick').value,o=OFFICIAL[v],free=v.startsWith('@');
+ document.getElementById('customWrap').style.display=free?'block':'none';
+ document.getElementById('editCredits').readOnly=!!o;
+ document.getElementById('pickHint').textContent=o?(o[3]||''):(KIND_HINT[v]||'');
+ if(o){document.getElementById('editCode').value=v;document.getElementById('editCredits').value=o[0]}
+ else if(free&&!keep&&Number(document.getElementById('editCredits').value)===0)document.getElementById('editCredits').value=3;
+}
+document.getElementById('editPick').addEventListener('change',()=>onPick(false));
 function syncStatusByTerm(){const t=document.getElementById('editTerm').value,s=document.getElementById('editStatus');[...s.options].forEach(o=>{o.disabled=!t&&MAP_STATUSES.includes(o.value)});if(!t&&MAP_STATUSES.includes(s.value))s.value='Remaining';if(t&&s.value==='Remaining')s.value='Planned'}
 document.getElementById('editTerm').addEventListener('change',syncStatusByTerm);
 function editCourse(id,preselectedTerm=''){
  let c=data.courses.find(x=>x.id===id);
+ buildPick(c);
  document.getElementById('dialogTitle').textContent=c?'Edit course':'Add a course';
  document.getElementById('editId').value=c?.id||'';
- document.getElementById('editCode').value=c?.code||'';
+ const pick=document.getElementById('editPick');
+ if(c)pick.value=OFFICIAL[c.code]?c.code:freeKey(c.kind||'Elective');
+ pick.disabled=!!(c&&OFFICIAL[c.code]);
+ document.getElementById('editCode').value=c&&!OFFICIAL[c.code]?c.code:'';
  document.getElementById('editCredits').value=c?.credits??3;
- setCat(c?.category||'Approved elective');
+ onPick(true);
  document.getElementById('editStatus').value=c?.status||(preselectedTerm?'Planned':'Remaining');
  let opts=['',...data.terms];document.getElementById('editTerm').innerHTML=opts.map(t=>`<option value="${esc(t)}">${t?esc(t):'Not scheduled'}</option>`).join('');
  document.getElementById('editTerm').value=c?.term||preselectedTerm||'';
  document.getElementById('editNotes').value=c?.notes||'';syncStatusByTerm();
- const locked=!!(c&&OFFICIAL[c.code]),prot=!!(c&&isProtected(c));
- document.getElementById('editCode').readOnly=locked;document.getElementById('editCredits').readOnly=locked;document.getElementById('editCategory').disabled=locked;
+ const prot=!!(c&&isProtected(c));
  const del=document.getElementById('deleteCourse');del.textContent=prot?'Remove from semester':'Delete';del.style.display=c&&(!prot||c.term)?'inline-block':'none';
  cd.showModal();
 }
-
-document.getElementById('editCode').addEventListener('input',e=>{
- const o=OFFICIAL[cleanCode(e.target.value)],cat=document.getElementById('editCategory');
- if(o){setCat(o[1]);document.getElementById('editCredits').value=o[0]}
- else if(!FLEX.some(f=>f[0]===cat.value))setCat('Approved elective');
-});
 document.getElementById('courseForm').onsubmit=e=>{
  e.preventDefault();
- const code=cleanCode(document.getElementById('editCode').value);
+ const pickV=document.getElementById('editPick').value;
+ if(!pickV){alert('Please choose a course from the list.');return}
+ let code,o=OFFICIAL[pickV],kind;
+ if(!o){
+  code=cleanCode(document.getElementById('editCode').value);
+  if(!code){alert('Please type the course code, for example THEO 204.');return}
+  if(OFFICIAL[code])o=OFFICIAL[code];
+  if(/^ENGL 270$/.test(code)){alert('ENGL 270 is not accepted as part of this program.');return}
+  kind=(FREE_KINDS.find(k=>k[0]===pickV)||FREE_KINDS[3])[1];
+ }else code=pickV;
  let id=Number(document.getElementById('editId').value),c=data.courses.find(x=>x.id===id);
  if(!c)c=data.courses.find(x=>x.code===code&&!isPlaceholder(x));
- const o=OFFICIAL[code];
- let v={code,credits:o?o[0]:Number(document.getElementById('editCredits').value),category:o?o[1]:document.getElementById('editCategory').value.trim(),status:document.getElementById('editStatus').value,term:document.getElementById('editTerm').value,notes:document.getElementById('editNotes').value.trim()};
+ let v={code,credits:o?o[0]:Number(document.getElementById('editCredits').value),status:document.getElementById('editStatus').value,term:document.getElementById('editTerm').value,notes:document.getElementById('editNotes').value.trim()};
+ if(o){v.category=o[1];v.kind=undefined;v.canadian=false}else{v.kind=kind;v.canadian=kind==='Canadian literature';v.category=kind==='Elective'?'Other elective':kind==='Third language'?'Third language':'English literature'}
  if(!(v.credits>=0))v.credits=0;
  if(v.term&&v.status==='Remaining')v.status='Planned';
  if(!v.term&&MAP_STATUSES.includes(v.status))v.status='Remaining';
