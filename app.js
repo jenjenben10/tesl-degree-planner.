@@ -346,8 +346,15 @@ function renderCourses(){
   const items=arr.filter(c=>c.status===status);
   if(!items.length)return '';
   const cr=sumCredits(items.filter(c=>!String(c.category||'').startsWith('Exam')));
-  return `<section class="overview-group"><div class="overview-group-head"><h4>${label}</h4><span>${items.length} ${items.length===1?'item':'items'} · ${cr} credits</span></div>
-  <div class="overview-items">${items.map(c=>`<div class="overview-row"><span><strong>${esc(c.code)}</strong><small>${esc(c.category||'Course')}${c.term?' · '+esc(c.term):' · Not scheduled'}</small></span><span class="overview-credit">${Number(c.credits)} cr.</span></div>`).join('')}</div></section>`;
+  const row=c=>`<div class="overview-row"><span><strong>${esc(c.code)}</strong><small>${esc((OFFICIAL[c.code]&&OFFICIAL[c.code][2])||(isPlaceholder(c)?c.notes:'')||c.category||'Course')}${c.term?' \u00b7 '+esc(c.term):''}</small></span><span class="overview-credit">${Number(c.credits)} cr.</span></div>`;
+  let body;
+  if(status==='Remaining'){
+   const order=[...GROUP_A,...categoryRequirements.map(r=>r.name).filter(n=>!GROUP_A.includes(n))];
+   body=order.map(cat=>{const list=items.filter(c=>c.category===cat).sort(courseOrder);if(!list.length)return '';
+    const catCr=sumCredits(list.filter(c=>!isExam(c)));
+    return `<div class="overview-cat"><h5>${esc(cat)}</h5><span>${list.length} ${list.length===1?'course':'courses'}${catCr?' \u00b7 '+catCr+' cr.':''}</span></div><div class="overview-items">${list.map(row).join('')}</div>`}).join('');
+  }else body=`<div class="overview-items">${items.slice().sort(courseOrder).map(row).join('')}</div>`;
+  return `<section class="overview-group"><div class="overview-group-head"><h4>${label}</h4><span>${items.length} ${items.length===1?'item':'items'} \u00b7 ${cr} credits</span></div>${body}</section>`;
  }).join('')||'<p class="empty-overview">No matching courses. Try another search.</p>';
  
 }
